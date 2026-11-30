@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- Formulario de alta de máquina. Se valida dos veces: en el navegador (validacion.js) y en el servidor (MaquinaDTO). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Nueva máquina')}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('maquinas')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido">
+    <h1>Nueva máquina</h1>
+
+    <form th:action="@{/maquinas/nueva}" th:object="${maquina}" method="post" class="tarjeta formulario" id="formMaquina" novalidate>
+        <div th:if="${#fields.hasGlobalErrors()}" class="aviso aviso--error" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+
+        <label for="codigo">Código *</label>
+        <input type="text" th:field="*{codigo}" placeholder="MAQ-0001" data-regex="^MAQ-\d{4}$" data-error="Formato MAQ-0000">
+        <small class="error" th:errors="*{codigo}"></small>
+
+        <label for="nombre">Nombre *</label>
+        <input type="text" th:field="*{nombre}" data-regex="^.{1,100}$" data-error="El nombre es obligatorio">
+        <small class="error" th:errors="*{nombre}"></small>
+
+        <label for="fabricante">Fabricante</label>
+        <input type="text" th:field="*{fabricante}">
+
+        <label for="modelo">Modelo</label>
+        <input type="text" th:field="*{modelo}">
+
+        <label for="numeroSerie">Número de serie</label>
+        <input type="text" th:field="*{numeroSerie}" data-regex="^$|^[A-Z0-9-]{4,50}$" data-error="Mayúsculas, números y guiones">
+        <small class="error" th:errors="*{numeroSerie}"></small>
+
+        <label for="ubicacion">Ubicación</label>
+        <input type="text" th:field="*{ubicacion}">
+
+        <label for="fechaInstalacion">Fecha de instalación</label>
+        <input type="date" th:field="*{fechaInstalacion}">
+        <small class="error" th:errors="*{fechaInstalacion}"></small>
+
+        <label for="descripcion">Descripción</label>
+        <textarea th:field="*{descripcion}" rows="3"></textarea>
+
+        <div class="acciones">
+            <button type="submit" class="boton">Guardar</button>
+            <a th:href="@{/maquinas}" class="boton boton--secundario">Cancelar</a>
+        </div>
+    </form>
+</main>
+<script th:src="@{/js/validacion.js}"></script>
+</body>
+</html>

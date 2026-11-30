@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!-- Fragmentos comunes que reutilizan todas las vistas: <head>, menú lateral y barra superior. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · SmartMaintenance'">SmartMaintenance</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+
+<body>
+
+<!-- Menú lateral: cada enlace solo aparece para los roles que pueden usarlo (tabla 6.2 del análisis) -->
+<aside th:fragment="menu(activo)" class="menu" id="menu">
+    <div class="menu__marca">SmartMaintenance</div>
+    <nav>
+        <a th:if="${rol == 'ADMINISTRADOR' or rol == 'ENCARGADO'}" th:href="@{/dashboard}"
+           th:classappend="${activo == 'dashboard'} ? 'activo'">Dashboard</a>
+        <a th:href="@{/maquinas}" th:classappend="${activo == 'maquinas'} ? 'activo'">Máquinas</a>
+        <a th:if="${rol == 'ADMINISTRADOR' or rol == 'ENCARGADO'}" th:href="@{/averias}"
+           th:classappend="${activo == 'averias'} ? 'activo'">Averías</a>
+        <a th:if="${rol == 'OPERARIO'}" th:href="@{/averias/mias}"
+           th:classappend="${activo == 'averias'} ? 'activo'">Mis averías</a>
+        <a th:if="${rol == 'ADMINISTRADOR' or rol == 'ENCARGADO'}" th:href="@{/ordenes}"
+           th:classappend="${activo == 'ordenes'} ? 'activo'">Órdenes de trabajo</a>
+        <a th:if="${rol == 'TECNICO'}" th:href="@{/ordenes/mias}"
+           th:classappend="${activo == 'ordenes'} ? 'activo'">Mis órdenes</a>
+        <a th:if="${rol == 'ADMINISTRADOR' or rol == 'ENCARGADO'}" th:href="@{/planes}"
+           th:classappend="${activo == 'planes'} ? 'activo'">Planes preventivos</a>
+        <a th:if="${rol != 'OPERARIO'}" th:href="@{/repuestos}"
+           th:classappend="${activo == 'repuestos'} ? 'activo'">Repuestos</a>
+        <a th:if="${rol == 'ADMINISTRADOR'}" th:href="@{/usuarios}"
+           th:classappend="${activo == 'usuarios'} ? 'activo'">Usuarios</a>
+    </nav>
+</aside>
+
+<!-- Barra superior: botón hamburguesa (móvil), usuario conectado y cerrar sesión -->
+<header th:fragment="barra" class="barra">
+    <button type="button" class="barra__hamburguesa" id="btnMenu" aria-label="Abrir o cerrar el menú">&#9776;</button>
+    <span class="barra__usuario">
+        <span th:text="${usuarioActual}">usuario@empresa.es</span>
+        <span class="etiqueta" th:text="${rol}">ROL</span>
+    </span>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="boton boton--secundario">Salir</button>
+    </form>
+</header>
+
+<!-- Mensaje flash tras una operación correcta (patrón Post/Redirect/Get) -->
+<div th:fragment="mensaje" th:if="${mensaje}" class="aviso aviso--ok" th:text="${mensaje}">Operación realizada</div>
+
+</body>
+</html>

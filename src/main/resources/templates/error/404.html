@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<!-- Recurso no encontrado (ruta inexistente o RecursoNoEncontradoException). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('No encontrado')}"></head>
+<body class="pagina-login">
+<main class="tarjeta login">
+    <h1>404</h1>
+    <p th:text="${mensaje} ?: 'La página que buscas no existe.'">La página que buscas no existe.</p>
+    <a th:href="@{/}" class="boton">Volver al inicio</a>
+</main>
+</body>
+</html>

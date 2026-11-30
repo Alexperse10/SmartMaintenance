@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- Ficha de una máquina con su historial (las órdenes de trabajo de la máquina). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${maquina.codigo})}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('maquinas')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido">
+    <div th:replace="~{fragments :: mensaje}"></div>
+    <div class="cabecera">
+        <h1><span th:text="${maquina.codigo}">MAQ-0001</span> · <span th:text="${maquina.nombre}">Máquina</span></h1>
+        <span class="etiqueta" th:classappend="'estado-' + ${maquina.estado}" th:text="${maquina.estado}">OPERATIVA</span>
+    </div>
+
+    <section class="tarjeta">
+        <dl class="datos">
+            <dt>Fabricante</dt><dd th:text="${maquina.fabricante} ?: '—'"></dd>
+            <dt>Modelo</dt><dd th:text="${maquina.modelo} ?: '—'"></dd>
+            <dt>Número de serie</dt><dd th:text="${maquina.numeroSerie} ?: '—'"></dd>
+            <dt>Ubicación</dt><dd th:text="${maquina.ubicacion} ?: '—'"></dd>
+            <dt>Instalación</dt><dd th:text="${maquina.fechaInstalacion != null} ? ${#temporals.format(maquina.fechaInstalacion, 'dd/MM/yyyy')} : '—'"></dd>
+            <dt>Descripción</dt><dd th:text="${maquina.descripcion} ?: '—'"></dd>
+        </dl>
+        <div class="acciones">
+            <a th:href="@{/averias/nueva(maquina=${maquina.id})}" class="boton boton--aviso">Comunicar avería</a>
+            <form th:if="${rol == 'ADMINISTRADOR' and maquina.estado.name() != 'FUERA_DE_SERVICIO'}"
+                  th:action="@{/maquinas/{id}/baja(id=${maquina.id})}" method="post">
+                <button type="submit" class="boton boton--secundario">Dar de baja</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="tarjeta">
+        <h2>Historial de mantenimiento</h2>
+        <table class="tabla">
+            <thead><tr><th>Orden</th><th>Tipo</th><th>Fecha</th><th>Técnico</th><th>Estado</th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${historial}">
+                <td th:text="${o.numero}">OT-2027-0001</td>
+                <td th:text="${o.tipo}">CORRECTIVO</td>
+                <td th:text="${#temporals.format(o.fechaCreacion, 'dd/MM/yyyy')}">01/01/2027</td>
+                <td th:text="${o.tecnico != null} ? ${o.tecnico.nombreCompleto} : 'Sin asignar'">Técnico</td>
+                <td><span class="etiqueta" th:text="${o.estado}">FINALIZADA</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(historial)}"><td colspan="5">Esta máquina todavía no tiene intervenciones.</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

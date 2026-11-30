@@ -1,0 +1,21 @@
+# Base de datos MySQL para desarrollo.
+# Arrancar:  docker compose up -d
+# Más adelante (módulo de Despliegue) se añadirán aquí la aplicación y NGINX con HTTPS.
+services:
+  db:
+    image: mysql:8.4
+    container_name: smartmaintenance-db
+    environment:
+      MYSQL_DATABASE: smartmaintenance
+      MYSQL_USER: smart
+      MYSQL_PASSWORD: smart
+      MYSQL_ROOT_PASSWORD: root
+      TZ: Europe/Madrid
+    command: --event-scheduler=ON
+    ports:
+      - "3306:3306"
+    volumes:
+      - datos-mysql:/var/lib/mysql
+
+volumes:
+  datos-mysql:

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- Vista provisional para los módulos que todavía no están implementados. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${modulo})}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido">
+    <h1 th:text="${modulo}">Módulo</h1>
+    <section class="tarjeta">
+        <p>Este módulo está en construcción. Se desarrollará según la planificación del proyecto.</p>
+    </section>
+</main>
+</body>
+</html>

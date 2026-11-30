@@ -1,0 +1,107 @@
+/*
+ * Estilos de SmartMaintenance (CSS propio, sin Bootstrap).
+ * Variables para la paleta industrial, grid para la estructura (menú + contenido),
+ * flex para tarjetas y barras, y media queries para el móvil.
+ */
+:root {
+  --azul: #1f3864;
+  --azul-claro: #eef2f8;
+  --gris: #404040;
+  --gris-claro: #d9d9d9;
+  --fondo: #f5f6f8;
+  --verde: #2e7d32;
+  --naranja: #ef6c00;
+  --rojo: #c62828;
+  --morado: #6a1b9a;
+  --radio: 6px;
+  --ancho-menu: 220px;
+  font-family: Calibri, "Segoe UI", Arial, sans-serif;
+  color: var(--gris);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); }
+h1 { color: var(--azul); font-size: 1.6rem; margin: 0 0 1rem; }
+h2 { color: var(--azul); font-size: 1.2rem; }
+a { color: var(--azul); }
+
+/* ---------- Estructura: menú lateral + barra + contenido ---------- */
+.app {
+  display: grid;
+  grid-template-columns: var(--ancho-menu) 1fr;
+  grid-template-rows: 56px 1fr;
+  grid-template-areas: "menu barra" "menu contenido";
+  min-height: 100vh;
+}
+.menu { grid-area: menu; background: var(--azul); color: #fff; padding: 1rem 0; }
+.menu__marca { font-weight: bold; font-size: 1.2rem; padding: 0 1.25rem 1rem; }
+.menu nav { display: flex; flex-direction: column; }
+.menu a { color: #dde6f3; text-decoration: none; padding: .7rem 1.25rem; }
+.menu a:hover, .menu a.activo { background: rgb(255 255 255 / 12%); color: #fff; }
+.barra {
+  grid-area: barra; display: flex; align-items: center; justify-content: flex-end; gap: 1rem;
+  background: #fff; border-bottom: 1px solid var(--gris-claro); padding: 0 1.5rem;
+}
+.barra__hamburguesa { display: none; margin-right: auto; font-size: 1.5rem; background: none; border: 0; cursor: pointer; }
+.barra__usuario { display: flex; align-items: center; gap: .5rem; }
+.contenido { grid-area: contenido; padding: 1.5rem; }
+
+/* Menú plegado (se recuerda con localStorage en app.js) */
+.app.menu-plegado { grid-template-columns: 0 1fr; }
+.app.menu-plegado .menu { overflow: hidden; padding: 0; }
+
+/* ---------- Componentes ---------- */
+.tarjeta { background: #fff; border: 1px solid var(--gris-claro); border-radius: var(--radio); padding: 1.25rem; margin-bottom: 1rem; }
+.tarjetas { display: flex; flex-wrap: wrap; gap: 1rem; }
+.indicador { flex: 1 1 160px; display: flex; flex-direction: column; gap: .25rem; }
+.indicador strong { font-size: 2rem; color: var(--azul); }
+.cabecera { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.cabecera h1 { margin: 0; }
+.acciones { display: flex; gap: .5rem; margin-top: 1rem; }
+.texto-suave { color: #737373; }
+
+.boton {
+  display: inline-block; background: var(--azul); color: #fff; border: 0; border-radius: var(--radio);
+  padding: .55rem 1rem; text-decoration: none; cursor: pointer; font: inherit;
+}
+.boton--secundario { background: #fff; color: var(--azul); border: 1px solid var(--azul); }
+.boton--aviso { background: var(--naranja); }
+
+.tabla { width: 100%; border-collapse: collapse; background: #fff; }
+.tabla th { background: var(--azul); color: #fff; text-align: left; }
+.tabla th, .tabla td { padding: .6rem .75rem; border-bottom: 1px solid var(--gris-claro); }
+.buscador { width: 100%; max-width: 420px; padding: .5rem; margin-bottom: 1rem; border: 1px solid var(--gris-claro); border-radius: var(--radio); }
+
+.formulario { display: flex; flex-direction: column; gap: .35rem; max-width: 560px; }
+.formulario input, .formulario textarea { padding: .5rem; border: 1px solid var(--gris-claro); border-radius: var(--radio); font: inherit; }
+.formulario input.invalido { border-color: var(--rojo); }
+.error { color: var(--rojo); min-height: 1em; }
+
+.datos { display: grid; grid-template-columns: 180px 1fr; gap: .4rem 1rem; margin: 0; }
+.datos dt { font-weight: bold; }
+.datos dd { margin: 0; }
+
+.aviso { padding: .75rem 1rem; border-radius: var(--radio); margin-bottom: 1rem; }
+.aviso--ok { background: #e8f5e9; color: var(--verde); }
+.aviso--error { background: #ffebee; color: var(--rojo); }
+
+/* Etiquetas de estado con colores */
+.etiqueta { display: inline-block; padding: .15rem .6rem; border-radius: 999px; background: var(--azul-claro); color: var(--azul); font-size: .85rem; }
+.estado-OPERATIVA { background: #e8f5e9; color: var(--verde); }
+.estado-EN_MANTENIMIENTO { background: #fff3e0; color: var(--naranja); }
+.estado-AVERIADA { background: #ffebee; color: var(--rojo); }
+.estado-FUERA_DE_SERVICIO { background: #eee; color: #616161; }
+
+/* Login y páginas de error */
+.pagina-login { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+.login { width: min(380px, 92vw); text-align: center; }
+.login .formulario { text-align: left; }
+
+/* ---------- Móvil: el menú se oculta y se abre con la hamburguesa ---------- */
+@media (width <= 768px) {
+  .app { grid-template-columns: 1fr; grid-template-areas: "barra" "contenido"; }
+  .menu { position: fixed; inset: 56px auto 0 0; width: var(--ancho-menu); transform: translateX(-100%); transition: transform .2s; z-index: 10; }
+  .menu.abierto { transform: translateX(0); }
+  .barra__hamburguesa { display: block; }
+  .datos { grid-template-columns: 1fr; }
+}

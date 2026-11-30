@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!-- Dashboard: tarjetas con los indicadores. Las gráficas (Chart.js) pedirán los datos a /api/estadisticas (U8). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('dashboard')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido">
+    <h1>Dashboard</h1>
+    <section class="tarjetas">
+        <article class="tarjeta indicador"><span>Máquinas</span><strong th:text="${resumen.totalMaquinas}">0</strong></article>
+        <article class="tarjeta indicador"><span>Operativas</span><strong th:text="${resumen.operativas}">0</strong></article>
+        <article class="tarjeta indicador"><span>Fuera de servicio</span><strong th:text="${resumen.fueraServicio}">0</strong></article>
+        <article class="tarjeta indicador"><span>Averías pendientes</span><strong th:text="${resumen.averiasPendientes}">0</strong></article>
+        <article class="tarjeta indicador"><span>Órdenes abiertas</span><strong th:text="${resumen.ordenesAbiertas}">0</strong></article>
+        <article class="tarjeta indicador"><span>Preventivas próximas</span><strong th:text="${resumen.preventivasProximas}">0</strong></article>
+    </section>
+    <section class="tarjeta">
+        <h2>Gráficas</h2>
+        <p class="texto-suave">Aquí irán las gráficas de averías por mes y preventivo frente a correctivo (Chart.js, finales de enero).</p>
+    </section>
+</main>
+</body>
+</html>

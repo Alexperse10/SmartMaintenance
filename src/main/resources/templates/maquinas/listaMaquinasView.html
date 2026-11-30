@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Listado de máquinas con buscador en el cliente (tablas.js filtra las filas sin recargar). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Máquinas')}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('maquinas')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido">
+    <div class="cabecera">
+        <h1>Máquinas</h1>
+        <a th:if="${rol == 'ADMINISTRADOR'}" th:href="@{/maquinas/nueva}" class="boton">Nueva máquina</a>
+    </div>
+
+    <input type="search" class="buscador" data-tabla="tablaMaquinas" placeholder="Buscar por código, nombre o ubicación">
+
+    <table class="tabla" id="tablaMaquinas">
+        <thead>
+        <tr><th>Código</th><th>Nombre</th><th>Ubicación</th><th>Estado</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="m : ${maquinas}">
+            <td><a th:href="@{/maquinas/{id}(id=${m.id})}" th:text="${m.codigo}">MAQ-0001</a></td>
+            <td th:text="${m.nombre}">Prensa hidráulica</td>
+            <td th:text="${m.ubicacion}">Nave 1</td>
+            <td><span class="etiqueta" th:classappend="'estado-' + ${m.estado}" th:text="${m.estado}">OPERATIVA</span></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(maquinas)}"><td colspan="4">No hay máquinas registradas.</td></tr>
+        </tbody>
+    </table>
+</main>
+<script th:src="@{/js/tablas.js}"></script>
+</body>
+</html>
