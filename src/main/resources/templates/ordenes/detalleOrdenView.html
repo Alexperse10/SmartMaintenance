@@ -146,7 +146,7 @@
                     <li th:each="c : ${historialEstados}">
                         <strong th:text="${c.estadoNuevo}">EN_CURSO</strong> ·
                         <span th:text="${#temporals.format(c.fecha, 'dd/MM HH:mm')}">30/11 09:10</span> ·
-                        <span th:text="${c.usuario.nombreCompleto}">Jorge Ruiz</span>
+                        <span th:text="${c.usuario != null} ? ${c.usuario.nombreCompleto} : 'Sistema (evento diario)'">Jorge Ruiz</span>
                     </li>
                 </ol>
             </section>

@@ -43,6 +43,7 @@ public class MaquinaController {
     public String ficha(@PathVariable Long id, Model model) {
         model.addAttribute("maquina", maquinaService.buscarPorId(id));
         model.addAttribute("historial", maquinaService.historial(id));
+        model.addAttribute("planes", maquinaService.planes(id));
         return "maquinas/fichaMaquinaView";
     }
 

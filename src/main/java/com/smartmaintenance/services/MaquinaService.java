@@ -5,10 +5,12 @@ import com.smartmaintenance.exceptions.RecursoNoEncontradoException;
 import com.smartmaintenance.exceptions.ReglaNegocioException;
 import com.smartmaintenance.model.Maquina;
 import com.smartmaintenance.model.OrdenTrabajo;
+import com.smartmaintenance.model.PlanPreventivo;
 import com.smartmaintenance.model.enums.EstadoMaquina;
 import com.smartmaintenance.model.enums.EstadoOrden;
 import com.smartmaintenance.repositories.MaquinaRepository;
 import com.smartmaintenance.repositories.OrdenTrabajoRepository;
+import com.smartmaintenance.repositories.PlanPreventivoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +27,7 @@ public class MaquinaService {
 
     private final MaquinaRepository maquinaRepository;
     private final OrdenTrabajoRepository ordenTrabajoRepository;
+    private final PlanPreventivoRepository planPreventivoRepository;
 
     /** Listado completo o, si se indica un estado, solo las máquinas en ese estado. */
     @Transactional(readOnly = true)
@@ -51,6 +54,12 @@ public class MaquinaService {
     @Transactional(readOnly = true)
     public List<OrdenTrabajo> historial(Long maquinaId) {
         return ordenTrabajoRepository.findByMaquinaIdOrderByFechaCreacionDesc(maquinaId);
+    }
+
+    /** Planes preventivos activos de la máquina (se muestran en su ficha). */
+    @Transactional(readOnly = true)
+    public List<PlanPreventivo> planes(Long maquinaId) {
+        return planPreventivoRepository.findByMaquinaIdAndActivoTrueOrderByProximaRevisionAsc(maquinaId);
     }
 
     /** Alta de una máquina a partir del DTO del formulario. Siempre empieza OPERATIVA. */
@@ -97,6 +106,7 @@ public class MaquinaService {
      * RN-02: no se borra, se da de baja para conservar el historial.
      * Ampliación: no se puede dar de baja mientras tenga órdenes abiertas
      * (sería incoherente una máquina fuera de servicio con un técnico trabajando en ella).
+     * Sus planes preventivos se desactivan: una máquina fuera de servicio no se revisa.
      */
     @Transactional
     public void darDeBaja(Long id) {
@@ -111,6 +121,8 @@ public class MaquinaService {
                     + " antes de darla de baja");
         }
         maquina.setEstado(EstadoMaquina.FUERA_DE_SERVICIO);
+        planPreventivoRepository.findByMaquinaIdAndActivoTrueOrderByProximaRevisionAsc(id)
+                .forEach(plan -> plan.setActivo(false));
     }
 
     /**

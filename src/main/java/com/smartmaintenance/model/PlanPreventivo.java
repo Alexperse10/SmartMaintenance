@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 /**
  * Entidad JPA: revisión periódica de una máquina (tabla "planes_preventivos").
@@ -46,4 +47,17 @@ public class PlanPreventivo {
     private LocalDate proximaRevision;
 
     private boolean activo = true;
+
+    /**
+     * RN-13: un plan activo cuya próxima revisión ya ha pasado está vencido (se pinta en rojo).
+     * No es una columna: se calcula cada vez a partir de la fecha de hoy.
+     */
+    public boolean isVencido() {
+        return activo && proximaRevision != null && proximaRevision.isBefore(LocalDate.now());
+    }
+
+    /** Días que lleva vencido (0 si no lo está). ChronoUnit.DAYS.between cuenta los días entre dos fechas. */
+    public long getDiasRetraso() {
+        return isVencido() ? ChronoUnit.DAYS.between(proximaRevision, LocalDate.now()) : 0;
+    }
 }

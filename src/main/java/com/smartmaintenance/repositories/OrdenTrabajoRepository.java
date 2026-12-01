@@ -58,9 +58,12 @@ public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Long
     /** Órdenes de una máquina en ciertos estados (para no dar de baja una máquina con trabajo abierto). */
     long countByMaquinaIdAndEstadoIn(Long maquinaId, Collection<EstadoOrden> estados);
 
+    /** ¿Tiene el plan alguna orden preventiva sin terminar? (para no desactivarlo con trabajo abierto). */
+    boolean existsByPlanIdAndEstadoIn(Long planId, Collection<EstadoOrden> estados);
+
     /**
      * Último número del año con el formato OT-AAAA-NNNN. Cada "_" del LIKE es exactamente un carácter,
-     * así no entran las preventivas automáticas (OT-AAAA-PNNNDDD), que son más largas.
+     * así no entra ningún número con otro formato (el evento sp_generar_preventivas usa este mismo).
      */
     @Query("SELECT MAX(o.numero) FROM OrdenTrabajo o WHERE o.numero LIKE :patron")
     String ultimoNumero(@Param("patron") String patron);

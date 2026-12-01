@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- Formulario de alta y edición de plan preventivo (si llega idPlan es una edición; la máquina ya no se cambia).
+     Se valida en el navegador (validacion.js) y en el servidor (PlanDTO + PlanPreventivoService). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${idPlan} ? 'Editar plan' : 'Nuevo plan')}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('planes')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido">
+    <h1 th:text="${idPlan} ? 'Editar plan preventivo' : 'Nuevo plan preventivo'">Nuevo plan preventivo</h1>
+
+    <form th:action="${idPlan} ? @{/planes/{id}/editar(id=${idPlan})} : @{/planes/nuevo}"
+          th:object="${plan}" method="post" class="tarjeta formulario" novalidate>
+        <div th:if="${#fields.hasGlobalErrors()}" class="aviso aviso--error" role="alert">
+            <span th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error</span>
+        </div>
+
+        <th:block th:if="${idPlan != null}">
+            <label>Máquina</label>
+            <input type="text" readonly th:value="${planActual.maquina.codigo + ' · ' + planActual.maquina.nombre}">
+            <small class="texto-suave" th:text="'Última revisión: ' + (${planActual.ultimaRevision != null}
+                    ? ${#temporals.format(planActual.ultimaRevision, 'dd/MM/yyyy')} : 'ninguna todavía')">Última revisión: 29/10/2026</small>
+        </th:block>
+        <th:block th:if="${idPlan == null}">
+            <label for="maquinaId">Máquina *</label>
+            <select th:field="*{maquinaId}" data-regex="^\d+$" data-error="Elige la máquina">
+                <option value="">— Elige la máquina —</option>
+                <option th:each="m : ${maquinas}" th:value="${m.id}" th:text="${m.codigo + ' · ' + m.nombre}">MAQ-0001</option>
+            </select>
+            <small class="error"></small>
+            <small class="texto-suave">No aparecen las máquinas fuera de servicio (RN-03).</small>
+        </th:block>
+
+        <label for="tareas">Tareas de la revisión *</label>
+        <textarea th:field="*{tareas}" rows="4" maxlength="1000"
+                  data-regex="^[\s\S]{10,1000}$" data-error="Mínimo 10 caracteres"></textarea>
+        <small class="error" th:errors="*{tareas}"></small>
+
+        <label for="periodicidad">Periodicidad *</label>
+        <select th:field="*{periodicidad}">
+            <option th:each="p : ${periodicidades}" th:value="${p}" th:text="${p + ' (cada ' + p.dias + ' días)'}">MENSUAL (cada 30 días)</option>
+        </select>
+        <small class="error" th:errors="*{periodicidad}"></small>
+
+        <label for="proximaRevision">Próxima revisión *</label>
+        <input type="date" th:field="*{proximaRevision}" data-regex="^\d{4}-\d{2}-\d{2}$" data-error="Indica la fecha">
+        <small class="error" th:errors="*{proximaRevision}"></small>
+        <small class="texto-suave">Después, cada vez que se finalice una revisión, la siguiente se calcula sola (RN-11).</small>
+
+        <label for="responsableId">Técnico responsable</label>
+        <select th:field="*{responsableId}">
+            <option value="">— Sin responsable —</option>
+            <option th:each="u : ${tecnicos}" th:value="${u.id}" th:text="${u.nombreCompleto}">Jorge Ruiz</option>
+        </select>
+        <small class="texto-suave">Las órdenes del plan se le asignan directamente; sin responsable quedan PENDIENTES (RN-12).</small>
+
+        <div class="acciones">
+            <button type="submit" class="boton">Guardar</button>
+            <a th:href="@{/planes}" class="boton boton--secundario">Cancelar</a>
+        </div>
+    </form>
+</main>
+<script th:src="@{/js/validacion.js}"></script>
+</body>
+</html>

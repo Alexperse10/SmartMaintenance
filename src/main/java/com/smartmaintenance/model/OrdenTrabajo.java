@@ -28,7 +28,7 @@ public class OrdenTrabajo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Formato OT-AAAA-NNNN (las preventivas automáticas: OT-AAAA-PNNNDDD). */
+    /** Formato OT-AAAA-NNNN (también las preventivas que crea el evento diario). */
     @Column(nullable = false, unique = true, length = 20)
     private String numero;
 

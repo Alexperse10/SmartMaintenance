@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- P11. Planes preventivos. Los vencidos, en rojo con los días de retraso (RN-13).
+     Las órdenes preventivas no se crean aquí: las crea cada día el evento de MySQL (RN-12). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Planes preventivos')}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('planes')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido">
+    <div th:replace="~{fragments :: mensaje}"></div>
+    <div class="cabecera">
+        <h1>Planes preventivos</h1>
+        <a th:href="@{/planes/nuevo}" class="boton">+ Nuevo plan</a>
+    </div>
+
+    <div class="filtros">
+        <input type="search" class="buscador" data-tabla="tablaPlanes" placeholder="Buscar por máquina, tareas o responsable"
+               aria-label="Buscar planes">
+    </div>
+
+    <div class="tabla-scroll">
+        <table class="tabla" id="tablaPlanes">
+            <thead>
+            <tr><th>Máquina</th><th>Tareas</th><th>Periodicidad</th><th>Responsable</th><th>Última</th><th>Próxima</th><th>Activo</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${planes}" th:classappend="${p.vencido} ? 'vencida' : (${!p.activo} ? 'inactiva')">
+                <td><a th:href="@{/maquinas/{id}(id=${p.maquina.id})}" th:text="${p.maquina.codigo + ' ' + p.maquina.nombre}">MAQ-0001 Torno</a></td>
+                <td th:text="${p.tareas}">Revisar aceite y engrasar guías</td>
+                <td th:text="${p.periodicidad + ' (' + p.periodicidad.dias + ' d)'}">MENSUAL (30 d)</td>
+                <td th:text="${p.responsable != null} ? ${p.responsable.nombreCompleto} : '—'">Jorge Ruiz</td>
+                <td th:text="${p.ultimaRevision != null} ? ${#temporals.format(p.ultimaRevision, 'dd/MM/yyyy')} : '—'">29/10/2026</td>
+                <td>
+                    <span th:text="${#temporals.format(p.proximaRevision, 'dd/MM/yyyy')}">28/11/2026</span>
+                    <span th:if="${p.vencido}" th:text="${' · ' + p.diasRetraso + (p.diasRetraso == 1 ? ' día' : ' días') + ' de retraso'}"> · 3 días de retraso</span>
+                </td>
+                <td th:text="${p.activo} ? 'Sí' : 'No'">Sí</td>
+                <td class="celda-acciones">
+                    <th:block th:if="${p.activo}">
+                        <a th:href="@{/planes/{id}/editar(id=${p.id})}" class="boton boton--secundario boton--peque">Editar</a>
+                        <form th:action="@{/planes/{id}/desactivar(id=${p.id})}" method="post"
+                              data-confirmar="¿Desactivar este plan? Dejará de generar órdenes preventivas.">
+                            <button type="submit" class="boton boton--secundario boton--peque">Desactivar</button>
+                        </form>
+                    </th:block>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(planes)}"><td colspan="8">Todavía no hay planes preventivos.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="texto-suave">Las órdenes preventivas se crean solas cada día (evento de MySQL) para los planes
+        que vencen en 7 días o menos (RN-12). En rojo, los planes con la revisión vencida (RN-13).</p>
+</main>
+<script th:src="@{/js/tablas.js}"></script>
+</body>
+</html>

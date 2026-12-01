@@ -4,16 +4,19 @@ import com.smartmaintenance.dto.MaquinaDTO;
 import com.smartmaintenance.exceptions.RecursoNoEncontradoException;
 import com.smartmaintenance.exceptions.ReglaNegocioException;
 import com.smartmaintenance.model.Maquina;
+import com.smartmaintenance.model.PlanPreventivo;
 import com.smartmaintenance.model.enums.EstadoMaquina;
 import com.smartmaintenance.model.enums.EstadoOrden;
 import com.smartmaintenance.repositories.MaquinaRepository;
 import com.smartmaintenance.repositories.OrdenTrabajoRepository;
+import com.smartmaintenance.repositories.PlanPreventivoRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -34,7 +37,10 @@ class MaquinaServiceTest {
     @Mock
     private OrdenTrabajoRepository ordenTrabajoRepository;
 
-    /** El servicio real, con los dos repositorios falsos inyectados en su constructor. */
+    @Mock
+    private PlanPreventivoRepository planPreventivoRepository;
+
+    /** El servicio real, con los tres repositorios falsos inyectados en su constructor. */
     @InjectMocks
     private MaquinaService maquinaService;
 
@@ -128,6 +134,17 @@ class MaquinaServiceTest {
 
         assertEquals(EstadoMaquina.FUERA_DE_SERVICIO, m.getEstado());
         verify(maquinaRepository, never()).delete(any());
+    }
+
+    @Test
+    void darDeBajaDesactivaLosPlanesPreventivosDeLaMaquina() {
+        when(maquinaRepository.findById(1L)).thenReturn(Optional.of(maquina(1L, EstadoMaquina.OPERATIVA)));
+        PlanPreventivo plan = new PlanPreventivo();
+        when(planPreventivoRepository.findByMaquinaIdAndActivoTrueOrderByProximaRevisionAsc(1L)).thenReturn(List.of(plan));
+
+        maquinaService.darDeBaja(1L);
+
+        assertFalse(plan.isActivo(), "Una máquina fuera de servicio no se revisa");
     }
 
     @Test

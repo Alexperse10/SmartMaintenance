@@ -20,6 +20,15 @@
             <dt>Ubicación</dt><dd th:text="${maquina.ubicacion} ?: '—'"></dd>
             <dt>Instalación</dt><dd th:text="${maquina.fechaInstalacion != null} ? ${#temporals.format(maquina.fechaInstalacion, 'dd/MM/yyyy')} : '—'"></dd>
             <dt>Descripción</dt><dd th:text="${maquina.descripcion} ?: '—'"></dd>
+            <dt>Planes preventivos</dt>
+            <dd>
+                <span th:if="${#lists.isEmpty(planes)}">Ninguno</span>
+                <!-- th:block repite el contenido sin añadir ninguna etiqueta al HTML -->
+                <th:block th:each="p, it : ${planes}">
+                    <span th:classappend="${p.vencido} ? 'texto-vencido'"
+                          th:text="${p.periodicidad + ' · próxima ' + #temporals.format(p.proximaRevision, 'dd/MM/yyyy')}">MENSUAL · próxima 03/12/2026</span><br th:unless="${it.last}">
+                </th:block>
+            </dd>
         </dl>
         <div class="acciones">
             <!-- RN-03: a una máquina fuera de servicio no se le comunican averías. -->

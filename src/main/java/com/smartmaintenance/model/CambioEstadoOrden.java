@@ -24,7 +24,8 @@ public class CambioEstadoOrden {
     @JoinColumn(name = "orden_id")
     private OrdenTrabajo orden;
 
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    /** Quién hizo el cambio. NULL = el sistema (el evento diario que crea las órdenes preventivas, RN-12). */
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
 
