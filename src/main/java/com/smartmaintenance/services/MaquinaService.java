@@ -35,6 +35,12 @@ public class MaquinaService {
         return maquinaRepository.findByEstadoOrderByCodigoAsc(estado);
     }
 
+    /** Máquinas que se pueden elegir al comunicar una avería o crear una orden (RN-03). */
+    @Transactional(readOnly = true)
+    public List<Maquina> listarDisponiblesParaTrabajo() {
+        return maquinaRepository.findByEstadoNotOrderByCodigoAsc(EstadoMaquina.FUERA_DE_SERVICIO);
+    }
+
     @Transactional(readOnly = true)
     public Maquina buscarPorId(Long id) {
         return maquinaRepository.findById(id)

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- P06. Listado de averías del encargado. Los filtros los aplica el servidor (GET /averias?estado=...&prioridad=...&maquina=...). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Averías')}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('averias')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido">
+    <div th:replace="~{fragments :: mensaje}"></div>
+    <div class="cabecera">
+        <h1>Averías</h1>
+        <a th:href="@{/averias/nueva}" class="boton">+ Comunicar avería</a>
+    </div>
+
+    <form th:action="@{/averias}" method="get" class="filtros">
+        <div class="filtro-estado">
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="ABIERTAS" th:selected="${filtroEstado == 'ABIERTAS'}">Abiertas</option>
+                <option value="TODAS" th:selected="${filtroEstado == 'TODAS'}">Todas</option>
+                <option th:each="e : ${estados}" th:value="${e}" th:text="${e}"
+                        th:selected="${filtroEstado == e.name()}">PENDIENTE</option>
+            </select>
+        </div>
+        <div class="filtro-estado">
+            <label for="prioridad">Prioridad</label>
+            <select id="prioridad" name="prioridad">
+                <option value="">Todas</option>
+                <option th:each="p : ${prioridades}" th:value="${p}" th:text="${p}"
+                        th:selected="${p == filtroPrioridad}">ALTA</option>
+            </select>
+        </div>
+        <div class="filtro-estado">
+            <label for="maquina">Máquina</label>
+            <select id="maquina" name="maquina">
+                <option value="">Todas</option>
+                <option th:each="m : ${maquinas}" th:value="${m.id}" th:text="${m.codigo + ' · ' + m.nombre}"
+                        th:selected="${m.id == filtroMaquina}">MAQ-0001</option>
+            </select>
+        </div>
+        <button type="submit" class="boton boton--secundario">Filtrar</button>
+    </form>
+
+    <div class="tabla-scroll">
+        <table class="tabla">
+            <thead>
+            <tr><th>Fecha</th><th>Máquina</th><th>Descripción</th><th>Prioridad</th><th>Comunicada por</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${averias}">
+                <td th:text="${#temporals.format(a.fechaIncidencia, 'dd/MM/yyyy HH:mm')}">30/11/2026 10:42</td>
+                <td th:text="${a.maquina.codigo + ' ' + a.maquina.nombre}">MAQ-0003 Cinta</td>
+                <td th:text="${#strings.abbreviate(a.descripcion, 60)}">Se para cada pocos minutos</td>
+                <td><span class="etiqueta" th:classappend="'prioridad-' + ${a.prioridad}" th:text="${a.prioridad}">ALTA</span></td>
+                <td th:text="${a.comunicadaPor.nombreCompleto}">Sara Gil</td>
+                <td><span class="etiqueta" th:classappend="'averia-' + ${a.estado}" th:text="${a.estado}">PENDIENTE</span></td>
+                <td><a th:href="@{/averias/{id}(id=${a.id})}" class="boton boton--secundario boton--peque">Ver</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(averias)}"><td colspan="7">No hay averías con este filtro.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

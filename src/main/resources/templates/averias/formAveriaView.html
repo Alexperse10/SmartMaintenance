@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!-- P15. Comunicar avería: pensada para el móvil (botones grandes y pocos campos).
+     multipart/form-data porque lleva una foto. Se valida en el navegador (validacion.js) y en el servidor (AveriaDTO y FotoService). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Comunicar avería')}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('averias')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido">
+    <h1>Comunicar avería</h1>
+
+    <form th:action="@{/averias/nueva}" th:object="${averia}" method="post" enctype="multipart/form-data"
+          class="tarjeta formulario formulario--movil" novalidate>
+        <div th:if="${#fields.hasGlobalErrors()}" class="aviso aviso--error" role="alert">
+            <span th:each="e : ${#fields.globalErrors()}" th:text="${e}">La máquina ya tiene una avería abierta</span>
+            <a th:if="${averiaExistenteId != null}" th:href="@{/averias/{id}(id=${averiaExistenteId})}">Ver la avería abierta</a>
+        </div>
+
+        <label for="maquinaId">Máquina *</label>
+        <select th:field="*{maquinaId}" data-regex="^\d+$" data-error="Elige la máquina">
+            <option value="">— Elige la máquina —</option>
+            <option th:each="m : ${maquinas}" th:value="${m.id}" th:text="${m.codigo + ' · ' + m.nombre}">MAQ-0001 · Prensa</option>
+        </select>
+        <small class="error" th:errors="*{maquinaId}"></small>
+
+        <!-- La prioridad se elige con botones (radio con aspecto de botón) en vez de un desplegable -->
+        <fieldset class="selector-prioridad">
+            <legend>Prioridad *</legend>
+            <label th:each="p : ${prioridades}" th:classappend="'opcion-' + ${p}">
+                <input type="radio" th:field="*{prioridad}" th:value="${p}">
+                <span th:text="${p.etiqueta}">Media</span>
+            </label>
+        </fieldset>
+        <small class="error" th:errors="*{prioridad}"></small>
+
+        <label for="descripcion">Descripción *</label>
+        <textarea th:field="*{descripcion}" rows="4" maxlength="1000" placeholder="¿Qué le pasa a la máquina?"
+                  data-regex="^[\s\S]{10,1000}$" data-error="Mínimo 10 caracteres"></textarea>
+        <small class="error" th:errors="*{descripcion}"></small>
+
+        <!-- capture="environment": en el móvil abre directamente la cámara trasera -->
+        <label for="foto">Foto (opcional, JPG o PNG, máx. 2 MB)</label>
+        <input type="file" id="foto" name="foto" accept="image/jpeg,image/png" capture="environment"
+               data-max-mb="2" data-tipos="image/jpeg,image/png">
+        <small class="error"></small>
+
+        <div class="acciones">
+            <button type="submit" class="boton boton--grande">Enviar aviso</button>
+        </div>
+    </form>
+</main>
+<script th:src="@{/js/validacion.js}"></script>
+</body>
+</html>

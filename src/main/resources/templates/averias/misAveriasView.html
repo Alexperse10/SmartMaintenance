@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- "Mis averías": pantalla inicial del operario. Solo ve las que ha comunicado él (RN-15). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mis averías')}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('averias')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido">
+    <div th:replace="~{fragments :: mensaje}"></div>
+    <div class="cabecera">
+        <h1>Mis averías</h1>
+        <a th:href="@{/averias/nueva}" class="boton boton--aviso">Comunicar avería</a>
+    </div>
+
+    <div class="tabla-scroll">
+        <table class="tabla">
+            <thead><tr><th>Fecha</th><th>Máquina</th><th>Descripción</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${averias}">
+                <td th:text="${#temporals.format(a.fechaIncidencia, 'dd/MM/yyyy HH:mm')}">30/11/2026 10:42</td>
+                <td th:text="${a.maquina.codigo}">MAQ-0003</td>
+                <td th:text="${#strings.abbreviate(a.descripcion, 50)}">Se para cada pocos minutos</td>
+                <td><span class="etiqueta" th:classappend="'averia-' + ${a.estado}" th:text="${a.estado}">PENDIENTE</span></td>
+                <td><a th:href="@{/averias/{id}(id=${a.id})}" class="boton boton--secundario boton--peque">Ver</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(averias)}"><td colspan="5">Todavía no has comunicado ninguna avería.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

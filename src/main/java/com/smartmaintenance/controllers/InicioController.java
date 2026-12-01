@@ -3,9 +3,12 @@ package com.smartmaintenance.controllers;
 import com.smartmaintenance.services.EstadisticaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 /** Login, redirección inicial según el rol, dashboard y página de acceso denegado. */
 @Controller
@@ -37,7 +40,12 @@ public class InicioController {
         return "dashboard/dashboardView";
     }
 
-    @GetMapping("/acceso-denegado")
+    /**
+     * Spring Security reenvía aquí (forward) cuando se deniega una petición, manteniendo su método:
+     * por eso acepta GET y POST. Si solo aceptara GET, un POST denegado daría 405 en vez de 403.
+     */
+    @RequestMapping("/acceso-denegado")
+    @ResponseStatus(HttpStatus.FORBIDDEN)
     public String accesoDenegado() {
         return "error/403";
     }

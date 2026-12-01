@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- P07. Detalle de una avería con su foto y su orden de trabajo. El operario la ve sin botones de acción. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Avería ' + ${averia.id})}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('averias')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido">
+    <div th:replace="~{fragments :: mensaje}"></div>
+    <div class="cabecera">
+        <h1>Avería nº <span th:text="${averia.id}">31</span>
+            <span class="etiqueta" th:classappend="'averia-' + ${averia.estado}" th:text="${averia.estado}">PENDIENTE</span>
+        </h1>
+        <div class="acciones" th:if="${rol == 'ADMINISTRADOR' or rol == 'ENCARGADO'}">
+            <!-- RN-05: una avería genera como máximo una orden -->
+            <a th:if="${orden == null and averia.estado.name() == 'PENDIENTE'}"
+               th:href="@{/ordenes/nueva(averia=${averia.id})}" class="boton">Crear orden de trabajo</a>
+            <!-- RN-10: se cierra cuando su orden está finalizada (avería RESUELTA) -->
+            <form th:if="${averia.estado.name() == 'RESUELTA'}" th:action="@{/averias/{id}/cerrar(id=${averia.id})}" method="post">
+                <button type="submit" class="boton boton--secundario">Cerrar avería</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="rejilla-detalle">
+        <section class="tarjeta">
+            <dl class="datos">
+                <dt>Máquina</dt>
+                <dd><a th:href="@{/maquinas/{id}(id=${averia.maquina.id})}"
+                       th:text="${averia.maquina.codigo + ' · ' + averia.maquina.nombre}">MAQ-0003 · Cinta</a></dd>
+                <dt>Comunicada por</dt><dd th:text="${averia.comunicadaPor.nombreCompleto}">Sara Gil</dd>
+                <dt>Fecha</dt><dd th:text="${#temporals.format(averia.fechaIncidencia, 'dd/MM/yyyy HH:mm')}">30/11/2026 10:42</dd>
+                <dt>Prioridad</dt>
+                <dd><span class="etiqueta" th:classappend="'prioridad-' + ${averia.prioridad}" th:text="${averia.prioridad}">ALTA</span></dd>
+                <dt>Descripción</dt><dd th:text="${averia.descripcion}">Se para cada pocos minutos</dd>
+            </dl>
+        </section>
+        <section class="tarjeta foto-averia">
+            <img th:if="${averia.foto != null}" th:src="@{/averias/{id}/foto(id=${averia.id})}"
+                 th:alt="'Foto de la avería ' + ${averia.id}" alt="Foto de la avería">
+            <p th:if="${averia.foto == null}" class="texto-suave">Sin foto adjunta</p>
+        </section>
+    </div>
+
+    <section class="tarjeta">
+        <h2>Orden de trabajo</h2>
+        <dl class="datos" th:if="${orden != null}">
+            <dt>Número</dt><dd th:text="${orden.numero}">OT-2026-0006</dd>
+            <dt>Técnico</dt><dd th:text="${orden.tecnico != null} ? ${orden.tecnico.nombreCompleto} : 'Sin asignar'">Lucía</dd>
+            <dt>Estado</dt><dd><span class="etiqueta" th:text="${orden.estado}">ASIGNADA</span></dd>
+            <dt>Fecha prevista</dt>
+            <dd th:text="${orden.fechaPrevista != null} ? ${#temporals.format(orden.fechaPrevista, 'dd/MM/yyyy')} : '—'">01/12/2026</dd>
+        </dl>
+        <p th:if="${orden == null}" class="texto-suave">
+            Todavía no tiene orden de trabajo. Una avería solo puede tener una orden correctiva (RN-05).
+        </p>
+    </section>
+</main>
+</body>
+</html>

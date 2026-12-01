@@ -17,6 +17,9 @@ public interface MaquinaRepository extends JpaRepository<Maquina, Long> {
     /** Filtro del listado por estado: SELECT ... WHERE estado = ? ORDER BY codigo. */
     List<Maquina> findByEstadoOrderByCodigoAsc(EstadoMaquina estado);
 
+    /** Máquinas que admiten averías y órdenes: todas menos las FUERA_DE_SERVICIO (RN-03). */
+    List<Maquina> findByEstadoNotOrderByCodigoAsc(EstadoMaquina estado);
+
     boolean existsByCodigo(String codigo);
 
     boolean existsByNumeroSerie(String numeroSerie);

@@ -31,7 +31,8 @@ public class SecurityConfig {
                 .requestMatchers("/ordenes/mias").hasRole("TECNICO")
                 .requestMatchers("/ordenes", "/ordenes/nueva").hasAnyRole("ADMINISTRADOR", "ENCARGADO")
                 .requestMatchers("/averias/mias").hasRole("OPERARIO")
-                .requestMatchers("/averias").hasAnyRole("ADMINISTRADOR", "ENCARGADO")
+                .requestMatchers("/averias", "/averias/*/cerrar").hasAnyRole("ADMINISTRADOR", "ENCARGADO")
+                .requestMatchers("/averias/nueva").hasAnyRole("ADMINISTRADOR", "ENCARGADO", "OPERARIO")
                 // El resto (fichas, detalle...) exige haber iniciado sesión
                 .anyRequest().authenticated())
             .formLogin(form -> form

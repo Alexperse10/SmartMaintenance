@@ -66,6 +66,8 @@ a { color: var(--azul); }
 }
 .boton--secundario { background: #fff; color: var(--azul); border: 1px solid var(--azul); }
 .boton--aviso { background: var(--naranja); }
+.boton--peque { padding: .25rem .7rem; }
+.boton--grande { width: 100%; padding: .8rem; font-size: 1.1rem; }
 
 .tabla { width: 100%; border-collapse: collapse; background: #fff; }
 .tabla th { background: var(--azul); color: #fff; text-align: left; }
@@ -78,8 +80,20 @@ a { color: var(--azul); }
 .filtro-estado select { padding: .45rem; border: 1px solid var(--gris-claro); border-radius: var(--radio); font: inherit; }
 
 .formulario { display: flex; flex-direction: column; gap: .35rem; max-width: 560px; }
-.formulario input, .formulario textarea { padding: .5rem; border: 1px solid var(--gris-claro); border-radius: var(--radio); font: inherit; }
-.formulario input.invalido { border-color: var(--rojo); }
+.formulario input, .formulario textarea, .formulario select { padding: .5rem; border: 1px solid var(--gris-claro); border-radius: var(--radio); font: inherit; }
+.formulario .invalido { border-color: var(--rojo); }
+.formulario--movil { max-width: 480px; }
+.formulario select, .formulario textarea, .formulario input:not([type="radio"]) { width: 100%; max-width: 100%; }
+
+/* Prioridad con radios que parecen botones: el radio se oculta y se pinta la etiqueta elegida */
+.selector-prioridad { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; padding: 0; margin: .25rem 0 0; }
+.selector-prioridad legend { font-weight: normal; margin-bottom: .35rem; padding: 0; }
+.selector-prioridad label { position: relative; }
+.selector-prioridad input { position: absolute; opacity: 0; }
+.selector-prioridad span { display: inline-block; padding: .55rem 1rem; border: 1px solid var(--azul); border-radius: var(--radio); background: #fff; cursor: pointer; }
+.selector-prioridad input:checked + span { background: var(--azul); color: #fff; }
+.selector-prioridad .opcion-ALTA input:checked + span, .selector-prioridad .opcion-CRITICA input:checked + span { background: var(--rojo); border-color: var(--rojo); }
+.selector-prioridad input:focus-visible + span { outline: 2px solid var(--naranja); outline-offset: 2px; }
 .error { color: var(--rojo); min-height: 1em; }
 
 .datos { display: grid; grid-template-columns: 180px 1fr; gap: .4rem 1rem; margin: 0; }
@@ -96,6 +110,23 @@ a { color: var(--azul); }
 .estado-EN_MANTENIMIENTO { background: #fff3e0; color: var(--naranja); }
 .estado-AVERIADA { background: #ffebee; color: var(--rojo); }
 .estado-FUERA_DE_SERVICIO { background: #eee; color: #616161; }
+.averia-PENDIENTE { background: #fff3e0; color: var(--naranja); }
+.averia-ASIGNADA { background: var(--azul-claro); color: var(--azul); }
+.averia-EN_REPARACION { background: #f3e5f5; color: var(--morado); }
+.averia-RESUELTA { background: #e8f5e9; color: var(--verde); }
+.averia-CERRADA { background: #eee; color: #616161; }
+.prioridad-BAJA { background: #e8f5e9; color: var(--verde); }
+.prioridad-MEDIA { background: #fff3e0; color: var(--naranja); }
+.prioridad-ALTA { background: #ffebee; color: var(--rojo); }
+.prioridad-CRITICA { background: var(--rojo); color: #fff; }
+
+/* Detalle de avería: datos y foto lado a lado (en el móvil, uno debajo de otro) */
+.rejilla-detalle { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 1rem; }
+.foto-averia { display: flex; align-items: center; justify-content: center; min-height: 200px; }
+.foto-averia img { max-width: 100%; max-height: 360px; border-radius: var(--radio); }
+
+/* Tablas anchas: en el móvil se desplazan en horizontal en vez de romper la página */
+.tabla-scroll { overflow-x: auto; }
 
 /* Login y páginas de error */
 .pagina-login { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
@@ -104,9 +135,14 @@ a { color: var(--azul); }
 
 /* ---------- Móvil: el menú se oculta y se abre con la hamburguesa ---------- */
 @media (width <= 768px) {
-  .app { grid-template-columns: 1fr; grid-template-areas: "barra" "contenido"; }
+  /* minmax(0, 1fr): sin el 0, la columna no encoge por debajo del contenido más ancho y la página se sale por la derecha */
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "barra" "contenido"; }
+  .barra { padding: 0 1rem; }
+  .barra__usuario > span:first-child { display: none; } /* en el móvil solo se ve el rol */
   .menu { position: fixed; inset: 56px auto 0 0; width: var(--ancho-menu); transform: translateX(-100%); transition: transform .2s; z-index: 10; }
   .menu.abierto { transform: translateX(0); }
   .barra__hamburguesa { display: block; }
   .datos { grid-template-columns: 1fr; }
+  .cabecera { flex-wrap: wrap; }
+  .contenido { padding: 1rem; }
 }
