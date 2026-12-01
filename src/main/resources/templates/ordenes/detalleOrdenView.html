@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<!-- P10. Detalle de una orden. Los paneles de acción dependen del rol y del estado (RN-07):
+     técnico: «Empezar» si está ASIGNADA y «Finalizar» si está EN_CURSO;
+     encargado/admin: «Asignar» y «Cancelar» mientras esté PENDIENTE o ASIGNADA. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${orden.numero})}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('ordenes')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido"
+      th:with="estado=${orden.estado.name()}, gestiona=${rol == 'ADMINISTRADOR' or rol == 'ENCARGADO'},
+               preventiva=${orden.tipo.name() == 'PREVENTIVO'}">
+    <div th:replace="~{fragments :: mensaje}"></div>
+    <div class="cabecera">
+        <h1><span th:text="${orden.numero + ' · ' + orden.maquina.nombre}">OT-2026-0001 · Horno</span>
+            <span class="etiqueta" th:classappend="'orden-' + ${orden.estado}" th:text="${orden.estado}">EN_CURSO</span>
+        </h1>
+        <span class="texto-suave" th:classappend="${orden.vencida} ? 'texto-vencido'"
+              th:text="${orden.tipo + ' · prioridad ' + orden.prioridad
+                        + (orden.fechaPrevista != null ? ' · prevista ' + #temporals.format(orden.fechaPrevista, 'dd/MM/yyyy') : '')
+                        + (orden.vencida ? ' (vencida)' : '')}">Correctivo · prioridad MEDIA</span>
+    </div>
+
+    <div class="rejilla-detalle">
+        <div>
+            <section class="tarjeta">
+                <h2>Trabajo a realizar</h2>
+                <p class="texto-largo" th:text="${orden.descripcion}">Revisar resistencias y termopar.</p>
+                <dl class="datos">
+                    <dt>Máquina</dt>
+                    <dd><a th:href="@{/maquinas/{id}(id=${orden.maquina.id})}"
+                           th:text="${orden.maquina.codigo + ' · ' + orden.maquina.nombre}">MAQ-0009</a></dd>
+                    <dt th:if="${orden.averia != null}">Avería</dt>
+                    <dd th:if="${orden.averia != null}">
+                        <a th:href="@{/averias/{id}(id=${orden.averia.id})}" th:text="'Nº ' + ${orden.averia.id}">Nº 31</a>
+                        <span class="etiqueta" th:classappend="'averia-' + ${orden.averia.estado}" th:text="${orden.averia.estado}">ASIGNADA</span>
+                    </dd>
+                    <dt th:if="${orden.plan != null}">Plan preventivo</dt>
+                    <dd th:if="${orden.plan != null}" th:text="${orden.plan.periodicidad}">MENSUAL</dd>
+                    <dt>Técnico</dt>
+                    <dd th:text="${orden.tecnico != null} ? ${orden.tecnico.nombreCompleto} : 'Sin asignar'">Jorge Ruiz</dd>
+                    <dt>Creada</dt>
+                    <dd th:text="${#temporals.format(orden.fechaCreacion, 'dd/MM/yyyy HH:mm')}">29/11/2026 16:20</dd>
+                </dl>
+            </section>
+
+            <section class="tarjeta">
+                <h2>Repuestos usados</h2>
+                <table class="tabla" th:if="${!#lists.isEmpty(repuestosUsados)}">
+                    <thead><tr><th>Repuesto</th><th>Cant.</th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${repuestosUsados}">
+                        <td th:text="${r.repuesto.codigo + ' · ' + r.repuesto.descripcion}">Resistencia 2 kW</td>
+                        <td th:text="${r.cantidad}">1</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p th:if="${#lists.isEmpty(repuestosUsados)}" class="texto-suave">No se han usado repuestos.</p>
+            </section>
+        </div>
+
+        <div>
+            <!-- ===== Técnico: empezar ===== -->
+            <section class="tarjeta" th:if="${rol == 'TECNICO' and estado == 'ASIGNADA'}">
+                <h2>Empezar el trabajo</h2>
+                <p>Al empezar, la máquina pasa a EN MANTENIMIENTO<span th:if="${orden.averia != null}"> y la avería a EN REPARACIÓN</span>.</p>
+                <form th:action="@{/ordenes/{id}/empezar(id=${orden.id})}" method="post">
+                    <button type="submit" class="boton boton--grande">Empezar</button>
+                </form>
+            </section>
+
+            <!-- ===== Técnico: finalizar (RN-09) ===== -->
+            <section class="tarjeta" th:if="${rol == 'TECNICO' and estado == 'EN_CURSO'}">
+                <h2>Finalizar orden</h2>
+                <form th:action="@{/ordenes/{id}/finalizar(id=${orden.id})}" th:object="${finalizar}" method="post"
+                      class="formulario" novalidate>
+                    <label for="minutos">Tiempo empleado (min) *</label>
+                    <input type="number" th:field="*{minutos}" min="1" max="10000" inputmode="numeric"
+                           data-regex="^[1-9]\d{0,3}$|^10000$" data-error="Al menos 1 minuto">
+                    <small class="error" th:errors="*{minutos}"></small>
+
+                    <label for="observaciones">Observaciones *</label>
+                    <textarea th:field="*{observaciones}" rows="4" maxlength="2000"
+                              data-regex="\S" data-error="Escribe qué has hecho"></textarea>
+                    <small class="error" th:errors="*{observaciones}"></small>
+
+                    <fieldset class="selector-prioridad" th:if="${preventiva}">
+                        <legend>¿La revisión ha sido correcta? *</legend>
+                        <label><input type="radio" th:field="*{revisionCorrecta}" value="true"><span>Sí</span></label>
+                        <label class="opcion-ALTA"><input type="radio" th:field="*{revisionCorrecta}" value="false"><span>No, hay un problema</span></label>
+                    </fieldset>
+                    <small class="texto-suave" th:if="${preventiva}">Si no es correcta, se crea una avería para el encargado.</small>
+
+                    <button type="submit" class="boton boton--grande boton--ok">Finalizar orden</button>
+                </form>
+            </section>
+
+            <!-- ===== Encargado/admin: asignar o reasignar (RN-06) ===== -->
+            <section class="tarjeta" th:if="${gestiona and (estado == 'PENDIENTE' or estado == 'ASIGNADA')}">
+                <h2 th:text="${estado == 'PENDIENTE'} ? 'Asignar técnico' : 'Cambiar técnico'">Asignar técnico</h2>
+                <form th:action="@{/ordenes/{id}/asignar(id=${orden.id})}" method="post" class="formulario">
+                    <label for="tecnicoId">Técnico *</label>
+                    <select id="tecnicoId" name="tecnicoId" required>
+                        <option value="">— Elige un técnico —</option>
+                        <option th:each="u : ${tecnicos}" th:value="${u.id}" th:text="${u.nombreCompleto}"
+                                th:selected="${orden.tecnico != null and u.id == orden.tecnico.id}">Jorge Ruiz</option>
+                    </select>
+                    <label for="fechaPrevista">Fecha prevista</label>
+                    <input type="date" id="fechaPrevista" name="fechaPrevista" th:min="${hoy}"
+                           th:value="${orden.fechaPrevista}">
+                    <button type="submit" class="boton">Guardar</button>
+                </form>
+            </section>
+
+            <!-- ===== Encargado/admin: cancelar (RN-07) ===== -->
+            <section class="tarjeta" th:if="${gestiona and (estado == 'PENDIENTE' or estado == 'ASIGNADA')}">
+                <h2>Cancelar orden</h2>
+                <p class="texto-suave" th:if="${orden.averia != null}">La avería se cerrará sin reparar («no procede»).</p>
+                <p class="texto-suave" th:if="${orden.plan != null}">Se salta esta revisión: la siguiente se calcula desde la fecha prevista.</p>
+                <form th:action="@{/ordenes/{id}/cancelar(id=${orden.id})}" method="post" class="formulario">
+                    <label for="motivo">Motivo *</label>
+                    <input type="text" id="motivo" name="motivo" maxlength="200" required
+                           placeholder="Falsa alarma, avería duplicada…">
+                    <button type="submit" class="boton boton--peligro">Cancelar orden</button>
+                </form>
+            </section>
+
+            <!-- ===== Resultado, cuando ya está cerrada ===== -->
+            <section class="tarjeta" th:if="${estado == 'FINALIZADA' or estado == 'CANCELADA'}">
+                <h2>Resultado</h2>
+                <dl class="datos">
+                    <th:block th:if="${estado == 'FINALIZADA'}">
+                        <dt>Finalizada</dt><dd th:text="${#temporals.format(orden.fechaFinalizacion, 'dd/MM/yyyy HH:mm')}">30/11/2026</dd>
+                        <dt>Tiempo</dt><dd th:text="${orden.minutosEmpleados + ' min'}">75 min</dd>
+                        <dt th:if="${preventiva}">Revisión</dt>
+                        <dd th:if="${preventiva}" th:text="${orden.revisionCorrecta} ? 'Correcta' : 'No superada'">Correcta</dd>
+                    </th:block>
+                    <dt>Observaciones</dt><dd class="texto-largo" th:text="${orden.observaciones}">Sustituida la resistencia 3</dd>
+                </dl>
+            </section>
+
+            <!-- ===== Historial de estados (RN-08) ===== -->
+            <section class="tarjeta">
+                <h2>Historial de estados</h2>
+                <ol class="historial">
+                    <li th:each="c : ${historialEstados}">
+                        <strong th:text="${c.estadoNuevo}">EN_CURSO</strong> ·
+                        <span th:text="${#temporals.format(c.fecha, 'dd/MM HH:mm')}">30/11 09:10</span> ·
+                        <span th:text="${c.usuario.nombreCompleto}">Jorge Ruiz</span>
+                    </li>
+                </ol>
+            </section>
+        </div>
+    </div>
+</main>
+<script th:src="@{/js/validacion.js}"></script>
+</body>
+</html>

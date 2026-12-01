@@ -47,5 +47,8 @@ public interface AveriaRepository extends JpaRepository<Averia, Long> {
     /** RN-05: la avería abierta de una máquina, si la hay. */
     Optional<Averia> findFirstByMaquinaIdAndEstadoIn(Long maquinaId, Collection<EstadoAveria> estados);
 
+    /** ¿Tiene la máquina alguna avería abierta? Decide si vuelve a OPERATIVA o sigue AVERIADA. */
+    boolean existsByMaquinaIdAndEstadoIn(Long maquinaId, Collection<EstadoAveria> estados);
+
     long countByEstado(EstadoAveria estado);
 }

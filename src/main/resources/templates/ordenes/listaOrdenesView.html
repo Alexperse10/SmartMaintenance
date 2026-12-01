@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- P09. Todas las órdenes (correctivas y preventivas) con filtros. Las vencidas, en rojo (RN-13). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Órdenes de trabajo')}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('ordenes')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido">
+    <div th:replace="~{fragments :: mensaje}"></div>
+    <div class="cabecera">
+        <h1>Órdenes de trabajo</h1>
+        <a th:href="@{/ordenes/nueva}" class="boton">+ Nueva orden</a>
+    </div>
+
+    <form th:action="@{/ordenes}" method="get" class="filtros">
+        <div class="filtro-estado">
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="ABIERTAS" th:selected="${filtroEstado == 'ABIERTAS'}">Abiertas</option>
+                <option value="TODAS" th:selected="${filtroEstado == 'TODAS'}">Todas</option>
+                <option th:each="e : ${estados}" th:value="${e}" th:text="${e}"
+                        th:selected="${filtroEstado == e.name()}">PENDIENTE</option>
+            </select>
+        </div>
+        <div class="filtro-estado">
+            <label for="tipo">Tipo</label>
+            <select id="tipo" name="tipo">
+                <option value="">Todos</option>
+                <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}" th:selected="${t == filtroTipo}">CORRECTIVO</option>
+            </select>
+        </div>
+        <div class="filtro-estado">
+            <label for="tecnico">Técnico</label>
+            <select id="tecnico" name="tecnico">
+                <option value="">Todos</option>
+                <option th:each="u : ${tecnicos}" th:value="${u.id}" th:text="${u.nombreCompleto}"
+                        th:selected="${u.id == filtroTecnico}">Jorge Ruiz</option>
+            </select>
+        </div>
+        <button type="submit" class="boton boton--secundario">Filtrar</button>
+    </form>
+
+    <div class="tabla-scroll">
+        <table class="tabla">
+            <thead>
+            <tr><th>Nº</th><th>Máquina</th><th>Tipo</th><th>Prioridad</th><th>Técnico</th><th>Prevista</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${ordenes}" th:classappend="${o.vencida} ? 'vencida'">
+                <td th:text="${o.numero}">OT-2026-0001</td>
+                <td th:text="${o.maquina.codigo + ' ' + o.maquina.nombre}">MAQ-0003 Cinta</td>
+                <td th:text="${o.tipo}">CORRECTIVO</td>
+                <td><span class="etiqueta" th:classappend="'prioridad-' + ${o.prioridad}" th:text="${o.prioridad}">ALTA</span></td>
+                <td th:text="${o.tecnico != null} ? ${o.tecnico.nombreCompleto} : '—'">Jorge Ruiz</td>
+                <td th:text="${o.fechaPrevista != null} ? ${#temporals.format(o.fechaPrevista, 'dd/MM/yyyy')} : '—'">01/12/2026</td>
+                <td><span class="etiqueta" th:classappend="'orden-' + ${o.estado}" th:text="${o.estado}">ASIGNADA</span></td>
+                <td><a th:href="@{/ordenes/{id}(id=${o.id})}" class="boton boton--secundario boton--peque">Ver</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(ordenes)}"><td colspan="8">No hay órdenes con este filtro.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="texto-suave">En rojo, las órdenes abiertas con la fecha prevista pasada (RN-13).</p>
+</main>
+</body>
+</html>

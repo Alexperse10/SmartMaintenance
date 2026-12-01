@@ -45,9 +45,9 @@
     <section class="tarjeta">
         <h2>Orden de trabajo</h2>
         <dl class="datos" th:if="${orden != null}">
-            <dt>Número</dt><dd th:text="${orden.numero}">OT-2026-0006</dd>
+            <dt>Número</dt><dd><a th:href="@{/ordenes/{id}(id=${orden.id})}" th:text="${orden.numero}">OT-2026-0006</a></dd>
             <dt>Técnico</dt><dd th:text="${orden.tecnico != null} ? ${orden.tecnico.nombreCompleto} : 'Sin asignar'">Lucía</dd>
-            <dt>Estado</dt><dd><span class="etiqueta" th:text="${orden.estado}">ASIGNADA</span></dd>
+            <dt>Estado</dt><dd><span class="etiqueta" th:classappend="'orden-' + ${orden.estado}" th:text="${orden.estado}">ASIGNADA</span></dd>
             <dt>Fecha prevista</dt>
             <dd th:text="${orden.fechaPrevista != null} ? ${#temporals.format(orden.fechaPrevista, 'dd/MM/yyyy')} : '—'">01/12/2026</dd>
         </dl>

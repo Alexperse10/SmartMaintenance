@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- P08. Nueva orden correctiva: desde una avería (máquina, descripción y prioridad copiadas) o directamente. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Nueva orden de trabajo')}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('ordenes')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido">
+    <h1>Nueva orden de trabajo</h1>
+
+    <form th:action="${averia != null} ? @{/ordenes/nueva(averia=${averia.id})} : @{/ordenes/nueva}"
+          th:object="${orden}" method="post" class="tarjeta formulario" novalidate>
+        <div th:if="${#fields.hasGlobalErrors()}" class="aviso aviso--error" role="alert">
+            <span th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error</span>
+        </div>
+
+        <label>Tipo</label>
+        <input type="text" readonly
+               th:value="${averia != null} ? 'CORRECTIVO (desde la avería nº ' + ${averia.id} + ')' : 'CORRECTIVO'">
+
+        <th:block th:if="${averia != null}">
+            <label>Máquina</label>
+            <input type="text" readonly th:value="${averia.maquina.codigo + ' · ' + averia.maquina.nombre}">
+        </th:block>
+        <th:block th:if="${averia == null}">
+            <label for="maquinaId">Máquina *</label>
+            <select th:field="*{maquinaId}" data-regex="^\d+$" data-error="Elige la máquina">
+                <option value="">— Elige la máquina —</option>
+                <option th:each="m : ${maquinas}" th:value="${m.id}" th:text="${m.codigo + ' · ' + m.nombre}">MAQ-0001</option>
+            </select>
+            <small class="error"></small>
+        </th:block>
+
+        <label for="prioridad">Prioridad *</label>
+        <select th:field="*{prioridad}">
+            <option th:each="p : ${prioridades}" th:value="${p}" th:text="${p.etiqueta}">Media</option>
+        </select>
+        <small class="error" th:errors="*{prioridad}"></small>
+
+        <label for="fechaPrevista">Fecha prevista *</label>
+        <input type="date" th:field="*{fechaPrevista}" th:attr="min=${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+               data-regex="^\d{4}-\d{2}-\d{2}$" data-error="Indica la fecha prevista">
+        <small class="error" th:errors="*{fechaPrevista}"></small>
+
+        <label for="tecnicoId">Técnico asignado</label>
+        <select th:field="*{tecnicoId}">
+            <option value="">— Sin asignar —</option>
+            <option th:each="u : ${tecnicos}" th:value="${u.id}" th:text="${u.nombreCompleto}">Jorge Ruiz</option>
+        </select>
+        <small class="texto-suave">Solo técnicos activos (RN-06). Si se deja vacío, la orden queda PENDIENTE.</small>
+
+        <label for="descripcion">Trabajo a realizar *</label>
+        <textarea th:field="*{descripcion}" rows="4" maxlength="1000"
+                  data-regex="^[\s\S]{10,1000}$" data-error="Mínimo 10 caracteres"></textarea>
+        <small class="error" th:errors="*{descripcion}"></small>
+
+        <div class="acciones">
+            <button type="submit" class="boton">Crear orden</button>
+            <a th:href="${averia != null} ? @{/averias/{id}(id=${averia.id})} : @{/ordenes}" class="boton boton--secundario">Cancelar</a>
+        </div>
+    </form>
+</main>
+<script th:src="@{/js/validacion.js}"></script>
+</body>
+</html>

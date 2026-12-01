@@ -19,8 +19,14 @@ class EstadoAveriaTest {
     }
 
     @Test
+    void alCancelarSuOrdenLaAveriaSeCierraSinResolver() {
+        assertTrue(PENDIENTE.puedePasarA(CERRADA));
+        assertTrue(ASIGNADA.puedePasarA(CERRADA));
+        assertFalse(EN_REPARACION.puedePasarA(CERRADA), "Si ya se está reparando, la orden no se puede cancelar");
+    }
+
+    @Test
     void noSePuedeSaltarNiVolverAtras() {
-        assertFalse(PENDIENTE.puedePasarA(CERRADA));
         assertFalse(PENDIENTE.puedePasarA(RESUELTA));
         assertFalse(RESUELTA.puedePasarA(PENDIENTE));
         for (EstadoAveria e : values()) {

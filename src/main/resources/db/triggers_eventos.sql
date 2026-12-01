@@ -15,7 +15,7 @@ BEGIN
 END //
 
 -- RN-10: al finalizar una orden, la máquina vuelve a OPERATIVA
--- (salvo una revisión preventiva que no ha sido correcta).
+-- (salvo una revisión preventiva que no ha sido correcta o que le quede otra avería abierta).
 DROP TRIGGER IF EXISTS trg_orden_finalizada //
 CREATE TRIGGER trg_orden_finalizada
 AFTER UPDATE ON ordenes_trabajo
@@ -23,7 +23,11 @@ FOR EACH ROW
 BEGIN
     IF NEW.estado = 'FINALIZADA' AND OLD.estado <> 'FINALIZADA'
        AND (NEW.revision_correcta IS NULL OR NEW.revision_correcta = 1) THEN
-        UPDATE maquinas SET estado = 'OPERATIVA' WHERE id = NEW.maquina_id;
+        UPDATE maquinas SET estado = 'OPERATIVA'
+        WHERE id = NEW.maquina_id
+          AND NOT EXISTS (SELECT 1 FROM averias a
+                          WHERE a.maquina_id = NEW.maquina_id
+                            AND a.estado IN ('PENDIENTE', 'ASIGNADA', 'EN_REPARACION'));
     END IF;
 END //
 

@@ -92,4 +92,9 @@ public class OrdenTrabajo {
     /** Composición: los repuestos usados pertenecen a la orden. */
     @OneToMany(mappedBy = "orden", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RepuestoUsado> repuestosUsados = new ArrayList<>();
+
+    /** RN-13: abierta y con la fecha prevista ya pasada. Se pinta en rojo en los listados. */
+    public boolean isVencida() {
+        return EstadoOrden.ABIERTOS.contains(estado) && fechaPrevista != null && fechaPrevista.isBefore(LocalDate.now());
+    }
 }

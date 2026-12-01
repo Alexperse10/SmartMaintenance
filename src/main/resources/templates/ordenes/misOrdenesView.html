@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- P16. Pantalla inicial del técnico: una tarjeta por orden, pensada para el móvil (RN-15: solo las suyas). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mis órdenes')}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('ordenes')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido">
+    <div th:replace="~{fragments :: mensaje}"></div>
+    <h1 th:text="${terminadas} ? 'Mis órdenes terminadas' : 'Mis órdenes'">Mis órdenes</h1>
+
+    <div class="lista-ordenes">
+        <a th:each="o : ${ordenes}" th:href="@{/ordenes/{id}(id=${o.id})}" class="tarjeta tarjeta-orden">
+            <span class="tarjeta-orden__fila">
+                <strong th:text="${o.numero}">OT-2026-0001</strong>
+                <span class="etiqueta" th:classappend="'orden-' + ${o.estado}" th:text="${o.estado}">ASIGNADA</span>
+            </span>
+            <span th:text="${o.maquina.codigo + ' ' + o.maquina.nombre}">MAQ-0003 Cinta transportadora</span>
+            <span class="tarjeta-orden__fila">
+                <span class="etiqueta" th:classappend="'prioridad-' + ${o.prioridad}" th:text="${o.prioridad}">ALTA</span>
+                <span th:classappend="${o.vencida} ? 'texto-vencido' : 'texto-suave'"
+                      th:text="${o.fechaPrevista == null} ? '' : ${#temporals.format(o.fechaPrevista, 'dd/MM/yyyy') + (o.vencida ? ' · vencida' : '')}">01/12/2026</span>
+            </span>
+        </a>
+        <p th:if="${#lists.isEmpty(ordenes)}" class="texto-suave"
+           th:text="${terminadas} ? 'Todavía no has terminado ninguna orden.' : 'No tienes órdenes pendientes.'">No tienes órdenes pendientes.</p>
+
+        <a th:href="@{/ordenes/mias(terminadas=${!terminadas})}" class="boton boton--secundario boton--grande"
+       th:text="${terminadas} ? 'Ver las abiertas' : 'Ver terminadas'">Ver terminadas</a>
+    </div>
+</main>
+</body>
+</html>
