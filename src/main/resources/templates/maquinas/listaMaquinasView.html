@@ -11,7 +11,20 @@
         <a th:if="${rol == 'ADMINISTRADOR'}" th:href="@{/maquinas/nueva}" class="boton">Nueva máquina</a>
     </div>
 
-    <input type="search" class="buscador" data-tabla="tablaMaquinas" placeholder="Buscar por código, nombre o ubicación">
+    <!-- Dos filtros: el estado lo filtra el servidor (GET /maquinas?estado=...) y el texto, tablas.js en el navegador. -->
+    <div class="filtros">
+        <form th:action="@{/maquinas}" method="get" class="filtro-estado">
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos</option>
+                <option th:each="e : ${estados}" th:value="${e}" th:text="${e}"
+                        th:selected="${e == estadoSeleccionado}">OPERATIVA</option>
+            </select>
+            <button type="submit" class="boton boton--secundario">Filtrar</button>
+        </form>
+        <input type="search" class="buscador" data-tabla="tablaMaquinas" placeholder="Buscar por código, nombre o ubicación"
+               aria-label="Buscar máquinas">
+    </div>
 
     <table class="tabla" id="tablaMaquinas">
         <thead>
@@ -24,7 +37,7 @@
             <td th:text="${m.ubicacion}">Nave 1</td>
             <td><span class="etiqueta" th:classappend="'estado-' + ${m.estado}" th:text="${m.estado}">OPERATIVA</span></td>
         </tr>
-        <tr th:if="${#lists.isEmpty(maquinas)}"><td colspan="4">No hay máquinas registradas.</td></tr>
+        <tr th:if="${#lists.isEmpty(maquinas)}"><td colspan="4">No hay máquinas con este filtro.</td></tr>
         </tbody>
     </table>
 </main>

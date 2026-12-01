@@ -22,7 +22,10 @@
             <dt>Descripción</dt><dd th:text="${maquina.descripcion} ?: '—'"></dd>
         </dl>
         <div class="acciones">
-            <a th:href="@{/averias/nueva(maquina=${maquina.id})}" class="boton boton--aviso">Comunicar avería</a>
+            <!-- RN-03: a una máquina fuera de servicio no se le comunican averías. -->
+            <a th:if="${maquina.estado.name() != 'FUERA_DE_SERVICIO'}"
+               th:href="@{/averias/nueva(maquina=${maquina.id})}" class="boton boton--aviso">Comunicar avería</a>
+            <a th:if="${rol == 'ADMINISTRADOR'}" th:href="@{/maquinas/{id}/editar(id=${maquina.id})}" class="boton">Editar</a>
             <form th:if="${rol == 'ADMINISTRADOR' and maquina.estado.name() != 'FUERA_DE_SERVICIO'}"
                   th:action="@{/maquinas/{id}/baja(id=${maquina.id})}" method="post">
                 <button type="submit" class="boton boton--secundario">Dar de baja</button>

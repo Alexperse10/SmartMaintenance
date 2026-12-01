@@ -49,7 +49,11 @@
 </header>
 
 <!-- Mensaje flash tras una operación correcta (patrón Post/Redirect/Get) -->
-<div th:fragment="mensaje" th:if="${mensaje}" class="aviso aviso--ok" th:text="${mensaje}">Operación realizada</div>
+<!-- Mensajes flash tras una redirección: "mensaje" si ha ido bien, "error" si una regla lo ha impedido. -->
+<th:block th:fragment="mensaje">
+    <div th:if="${mensaje}" class="aviso aviso--ok" role="status" th:text="${mensaje}">Operación realizada</div>
+    <div th:if="${error}" class="aviso aviso--error" role="alert" th:text="${error}">No se ha podido realizar</div>
+</th:block>
 
 </body>
 </html>

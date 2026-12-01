@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<!-- Formulario de alta de máquina. Se valida dos veces: en el navegador (validacion.js) y en el servidor (MaquinaDTO). -->
+<!-- Formulario de alta y edición de máquina (si llega idMaquina es una edición).
+     Se valida dos veces: en el navegador (validacion.js) y en el servidor (MaquinaDTO). -->
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Nueva máquina')}"></head>
+<head th:replace="~{fragments :: head(${idMaquina} ? 'Editar máquina' : 'Nueva máquina')}"></head>
 <body class="app">
 <aside th:replace="~{fragments :: menu('maquinas')}"></aside>
 <header th:replace="~{fragments :: barra}"></header>
 <main class="contenido">
-    <h1>Nueva máquina</h1>
+    <h1 th:text="${idMaquina} ? 'Editar máquina' : 'Nueva máquina'">Nueva máquina</h1>
 
-    <form th:action="@{/maquinas/nueva}" th:object="${maquina}" method="post" class="tarjeta formulario" id="formMaquina" novalidate>
+    <form th:action="${idMaquina} ? @{/maquinas/{id}/editar(id=${idMaquina})} : @{/maquinas/nueva}" th:object="${maquina}" method="post" class="tarjeta formulario" id="formMaquina" novalidate>
         <div th:if="${#fields.hasGlobalErrors()}" class="aviso aviso--error" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
 
         <label for="codigo">Código *</label>
@@ -41,7 +42,7 @@
 
         <div class="acciones">
             <button type="submit" class="boton">Guardar</button>
-            <a th:href="@{/maquinas}" class="boton boton--secundario">Cancelar</a>
+            <a th:href="${idMaquina} ? @{/maquinas/{id}(id=${idMaquina})} : @{/maquinas}" class="boton boton--secundario">Cancelar</a>
         </div>
     </form>
 </main>
