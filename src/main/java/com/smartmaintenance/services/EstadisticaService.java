@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.EnumSet;
 
 /**
  * Capa de negocio de las estadísticas del dashboard.
@@ -36,7 +35,7 @@ public class EstadisticaService {
                 maquinaRepository.countByEstado(EstadoMaquina.OPERATIVA),
                 maquinaRepository.countByEstado(EstadoMaquina.FUERA_DE_SERVICIO),
                 averiaRepository.countByEstado(EstadoAveria.PENDIENTE),
-                ordenTrabajoRepository.countByEstadoIn(EnumSet.of(EstadoOrden.PENDIENTE, EstadoOrden.ASIGNADA, EstadoOrden.EN_CURSO)),
+                ordenTrabajoRepository.countByEstadoIn(EstadoOrden.ABIERTOS),
                 planPreventivoRepository.countByActivoTrueAndProximaRevisionBefore(LocalDate.now().plusDays(8)),
                 0, // TODO RN-17: MTTR
                 0  // TODO RN-17: MTBF

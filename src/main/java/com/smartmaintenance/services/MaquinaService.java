@@ -6,6 +6,7 @@ import com.smartmaintenance.exceptions.ReglaNegocioException;
 import com.smartmaintenance.model.Maquina;
 import com.smartmaintenance.model.OrdenTrabajo;
 import com.smartmaintenance.model.enums.EstadoMaquina;
+import com.smartmaintenance.model.enums.EstadoOrden;
 import com.smartmaintenance.repositories.MaquinaRepository;
 import com.smartmaintenance.repositories.OrdenTrabajoRepository;
 import lombok.RequiredArgsConstructor;
@@ -86,12 +87,22 @@ public class MaquinaService {
         return dto;
     }
 
-    /** RN-02: no se borra, se da de baja para conservar el historial. */
+    /**
+     * RN-02: no se borra, se da de baja para conservar el historial.
+     * Ampliación: no se puede dar de baja mientras tenga órdenes abiertas
+     * (sería incoherente una máquina fuera de servicio con un técnico trabajando en ella).
+     */
     @Transactional
     public void darDeBaja(Long id) {
         Maquina maquina = buscarPorId(id);
         if (maquina.getEstado() == EstadoMaquina.FUERA_DE_SERVICIO) {
             throw new ReglaNegocioException("La máquina " + maquina.getCodigo() + " ya está dada de baja");
+        }
+        long abiertas = ordenTrabajoRepository.countByMaquinaIdAndEstadoIn(id, EstadoOrden.ABIERTOS);
+        if (abiertas > 0) {
+            throw new ReglaNegocioException("La máquina " + maquina.getCodigo() + " tiene " + abiertas
+                    + (abiertas == 1 ? " orden abierta: finalízala o cancélala" : " órdenes abiertas: finalízalas o cancélalas")
+                    + " antes de darla de baja");
         }
         maquina.setEstado(EstadoMaquina.FUERA_DE_SERVICIO);
     }

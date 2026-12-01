@@ -5,6 +5,7 @@ import com.smartmaintenance.exceptions.RecursoNoEncontradoException;
 import com.smartmaintenance.exceptions.ReglaNegocioException;
 import com.smartmaintenance.model.Maquina;
 import com.smartmaintenance.model.enums.EstadoMaquina;
+import com.smartmaintenance.model.enums.EstadoOrden;
 import com.smartmaintenance.repositories.MaquinaRepository;
 import com.smartmaintenance.repositories.OrdenTrabajoRepository;
 import org.junit.jupiter.api.Test;
@@ -127,6 +128,18 @@ class MaquinaServiceTest {
 
         assertEquals(EstadoMaquina.FUERA_DE_SERVICIO, m.getEstado());
         verify(maquinaRepository, never()).delete(any());
+    }
+
+    @Test
+    void noSePuedeDarDeBajaUnaMaquinaConOrdenesAbiertas() {
+        Maquina m = maquina(1L, EstadoMaquina.AVERIADA);
+        when(maquinaRepository.findById(1L)).thenReturn(Optional.of(m));
+        when(ordenTrabajoRepository.countByMaquinaIdAndEstadoIn(1L, EstadoOrden.ABIERTOS)).thenReturn(1L);
+
+        ReglaNegocioException ex = assertThrows(ReglaNegocioException.class, () -> maquinaService.darDeBaja(1L));
+
+        assertTrue(ex.getMessage().contains("1 orden abierta"));
+        assertEquals(EstadoMaquina.AVERIADA, m.getEstado(), "El estado no cambia");
     }
 
     @Test

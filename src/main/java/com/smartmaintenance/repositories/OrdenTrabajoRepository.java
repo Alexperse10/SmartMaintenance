@@ -22,4 +22,7 @@ public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Long
     List<OrdenTrabajo> findByTecnicoEmailAndEstadoInOrderByFechaPrevistaAsc(String email, Collection<EstadoOrden> estados);
 
     long countByEstadoIn(Collection<EstadoOrden> estados);
+
+    /** Órdenes de una máquina en ciertos estados (para no dar de baja una máquina con trabajo abierto). */
+    long countByMaquinaIdAndEstadoIn(Long maquinaId, Collection<EstadoOrden> estados);
 }
