@@ -28,7 +28,7 @@ docker compose up -d                 # 1. Arrancar MySQL
 docker exec -i smartmaintenance-db mysql -uroot -proot smartmaintenance < src/main/resources/db/triggers_eventos.sql
 ```
 
-Abrir <http://localhost:8080>. Usuarios de prueba (contraseña `Demo1234`): `admin@`, `encargado@`, `tecnico@` y `operario@smartmaintenance.es`.
+Abrir <http://localhost:8080>. Usuarios de prueba (contraseña `Demo1234`): `admin@`, `encargado@`, `tecnico@`, `tecnico2@`, `operario@` y `operario2@smartmaintenance.es`.
 
 En IntelliJ IDEA: *File → Open* → seleccionar la carpeta (es un proyecto Maven) y ejecutar `SmartMaintenanceApplication`. Pruebas: `./mvnw test`.
 

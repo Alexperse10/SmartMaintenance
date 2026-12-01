@@ -46,8 +46,8 @@ Open <http://localhost:8080>. Demo users (password `Demo1234`):
 |---|---|
 | admin@smartmaintenance.es | Administrator |
 | encargado@smartmaintenance.es | Maintenance manager |
-| tecnico@smartmaintenance.es | Technician |
-| operario@smartmaintenance.es | Operator |
+| tecnico@smartmaintenance.es, tecnico2@smartmaintenance.es | Technician |
+| operario@smartmaintenance.es, operario2@smartmaintenance.es | Operator |
 
 In IntelliJ IDEA: *File → Open* → select the folder (it is a Maven project) and run `SmartMaintenanceApplication`.
 
