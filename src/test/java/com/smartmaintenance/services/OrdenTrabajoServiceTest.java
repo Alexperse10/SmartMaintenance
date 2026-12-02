@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/** Pruebas unitarias de OrdenTrabajoService: RN-05, RN-06, RN-07, RN-08, RN-10, RN-11 y RN-15. */
+/** Pruebas unitarias de OrdenTrabajoService: RN-05, RN-06, RN-07, RN-08, RN-10, RN-11, RN-14 y RN-15. */
 @ExtendWith(MockitoExtension.class)
 class OrdenTrabajoServiceTest {
 
@@ -35,6 +35,8 @@ class OrdenTrabajoServiceTest {
     @Mock private AveriaRepository averiaRepository;
     @Mock private AveriaService averiaService;
     @Mock private MaquinaService maquinaService;
+    @Mock private RepuestoRepository repuestoRepository;
+    @Mock private RepuestoUsadoRepository repuestoUsadoRepository;
 
     @InjectMocks
     private OrdenTrabajoService ordenService;
@@ -264,5 +266,73 @@ class OrdenTrabajoServiceTest {
 
         assertThrows(ReglaNegocioException.class, () -> ordenService.cancelar(20L, "   ", ENCARGADO));
         assertThrows(ReglaNegocioException.class, () -> ordenService.cancelar(20L, "Ya no hace falta", ENCARGADO));
+    }
+
+    // ---------------------------------------------------------------- Repuestos usados (CU-15, RN-14)
+
+    /** Repuesto del almacén con un stock y un stock mínimo concretos. */
+    private Repuesto repuesto(int stock, int stockMinimo) {
+        Repuesto r = new Repuesto();
+        r.setId(4L);
+        r.setCodigo("REP-0004");
+        r.setStock(stock);
+        r.setStockMinimo(stockMinimo);
+        when(repuestoRepository.findById(4L)).thenReturn(Optional.of(r));
+        return r;
+    }
+
+    @Test
+    void registrarRepuestoGuardaElUsoYDejaElDescuentoAlTrigger() {
+        OrdenTrabajo o = orden(EstadoOrden.EN_CURSO, TipoMantenimiento.CORRECTIVO);
+        Repuesto r = repuesto(6, 2);
+
+        String mensaje = ordenService.registrarRepuesto(20L, 4L, 2, TECNICO);
+
+        verify(repuestoUsadoRepository).save(argThat(u ->
+                u.getOrden() == o && u.getRepuesto() == r && u.getCantidad() == 2));
+        assertEquals(6, r.getStock(), "Java no descuenta: lo hace trg_descontar_stock");
+        assertTrue(mensaje.contains("Quedan 4"));
+        assertFalse(mensaje.contains("Stock bajo"));
+    }
+
+    @Test
+    void siElStockQuedaEnElMinimoSeAvisa() {
+        orden(EstadoOrden.EN_CURSO, TipoMantenimiento.CORRECTIVO);
+        repuesto(3, 2);
+
+        String mensaje = ordenService.registrarRepuesto(20L, 4L, 1, TECNICO);
+
+        assertTrue(mensaje.contains("Stock bajo"));
+    }
+
+    @Test
+    void sinStockSuficienteNoSeRegistraYSeDiceCuantosQuedan() {
+        orden(EstadoOrden.EN_CURSO, TipoMantenimiento.CORRECTIVO);
+        repuesto(1, 1);
+
+        ReglaNegocioException ex = assertThrows(ReglaNegocioException.class,
+                () -> ordenService.registrarRepuesto(20L, 4L, 2, TECNICO));
+
+        assertTrue(ex.getMessage().contains("quedan 1"));
+        verify(repuestoUsadoRepository, never()).save(any());
+    }
+
+    @Test
+    void soloSeApuntanRepuestosEnUnaOrdenEnCursoYConCantidadValida() {
+        OrdenTrabajo o = orden(EstadoOrden.ASIGNADA, TipoMantenimiento.CORRECTIVO);
+        assertThrows(ReglaNegocioException.class, () -> ordenService.registrarRepuesto(20L, 4L, 1, TECNICO));
+
+        o.setEstado(EstadoOrden.EN_CURSO);
+        assertThrows(ReglaNegocioException.class, () -> ordenService.registrarRepuesto(20L, 4L, 0, TECNICO));
+        assertThrows(ReglaNegocioException.class, () -> ordenService.registrarRepuesto(20L, null, 1, TECNICO));
+        verify(repuestoUsadoRepository, never()).save(any());
+    }
+
+    @Test
+    void unTecnicoNoApuntaRepuestosEnOrdenesAjenas() {
+        orden(EstadoOrden.EN_CURSO, TipoMantenimiento.CORRECTIVO);
+
+        assertThrows(AccessDeniedException.class,
+                () -> ordenService.registrarRepuesto(20L, 4L, 1, "otro.tecnico@smartmaintenance.es"));
     }
 }

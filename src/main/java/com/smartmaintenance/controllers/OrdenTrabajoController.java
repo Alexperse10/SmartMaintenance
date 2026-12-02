@@ -8,7 +8,6 @@ import com.smartmaintenance.model.OrdenTrabajo;
 import com.smartmaintenance.model.enums.EstadoOrden;
 import com.smartmaintenance.model.enums.Prioridad;
 import com.smartmaintenance.model.enums.TipoMantenimiento;
-import com.smartmaintenance.repositories.RepuestoUsadoRepository;
 import com.smartmaintenance.services.AveriaService;
 import com.smartmaintenance.services.MaquinaService;
 import com.smartmaintenance.services.OrdenTrabajoService;
@@ -42,7 +41,6 @@ public class OrdenTrabajoController {
     private final OrdenTrabajoService ordenService;
     private final AveriaService averiaService;
     private final MaquinaService maquinaService;
-    private final RepuestoUsadoRepository repuestoUsadoRepository;
 
     /** P09. Listado con filtros: ?estado=ABIERTAS|TODAS|PENDIENTE..., ?tipo=PREVENTIVO, ?tecnico=3. */
     @GetMapping
@@ -151,6 +149,19 @@ public class OrdenTrabajoController {
         return VISTA_DETALLE;
     }
 
+    /** CU-15. Apuntar un repuesto usado; si no hay stock, el error dice cuántas unidades quedan (RN-14). */
+    @PostMapping("/{id}/repuestos")
+    public String registrarRepuesto(@PathVariable Long id, @RequestParam(required = false) Long repuestoId,
+                                    @RequestParam(required = false) Integer cantidad,
+                                    Authentication auth, RedirectAttributes flash) {
+        try {
+            flash.addFlashAttribute("mensaje", ordenService.registrarRepuesto(id, repuestoId, cantidad, auth.getName()));
+        } catch (ReglaNegocioException ex) {
+            flash.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/ordenes/" + id;
+    }
+
     @PostMapping("/{id}/cancelar")
     public String cancelar(@PathVariable Long id, @RequestParam(required = false) String motivo,
                            Authentication auth, RedirectAttributes flash) {
@@ -173,7 +184,8 @@ public class OrdenTrabajoController {
     private void prepararDetalle(Long id, Authentication auth, Model model) {
         model.addAttribute("orden", ordenService.buscarParaUsuario(id, auth.getName(), veTodas(auth)));
         model.addAttribute("historialEstados", ordenService.historial(id));
-        model.addAttribute("repuestosUsados", repuestoUsadoRepository.findByOrdenId(id));
+        model.addAttribute("repuestosUsados", ordenService.repuestosUsados(id));
+        model.addAttribute("repuestos", ordenService.repuestosConStock());
         model.addAttribute("tecnicos", ordenService.tecnicosActivos());
         model.addAttribute("hoy", LocalDate.now());
     }

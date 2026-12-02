@@ -25,7 +25,7 @@ import java.util.Set;
  * Cada operación cambia el estado de la orden y, en cadena, el de la máquina, la avería o el plan.
  * Todo ocurre dentro de una transacción (@Transactional): o se guardan todos los cambios o ninguno.
  *
- * Reglas: RN-05, RN-06, RN-07 (transiciones), RN-08 (historial), RN-09, RN-10, RN-11 y RN-15.
+ * Reglas: RN-05, RN-06, RN-07 (transiciones), RN-08 (historial), RN-09, RN-10, RN-11, RN-14 (repuestos) y RN-15.
  */
 @Service
 @RequiredArgsConstructor
@@ -37,6 +37,8 @@ public class OrdenTrabajoService {
     private final AveriaRepository averiaRepository;
     private final AveriaService averiaService;
     private final MaquinaService maquinaService;
+    private final RepuestoRepository repuestoRepository;
+    private final RepuestoUsadoRepository repuestoUsadoRepository;
 
     // ================================================================ Consultas
 
@@ -74,6 +76,18 @@ public class OrdenTrabajoService {
     @Transactional(readOnly = true)
     public List<CambioEstadoOrden> historial(Long ordenId) {
         return cambioEstadoOrdenRepository.findByOrdenIdOrderByFechaAsc(ordenId);
+    }
+
+    /** Repuestos consumidos en la orden (P10). */
+    @Transactional(readOnly = true)
+    public List<RepuestoUsado> repuestosUsados(Long ordenId) {
+        return repuestoUsadoRepository.findByOrdenId(ordenId);
+    }
+
+    /** Repuestos que se pueden añadir a una orden: los que tienen alguna unidad en el almacén. */
+    @Transactional(readOnly = true)
+    public List<Repuesto> repuestosConStock() {
+        return repuestoRepository.findByStockGreaterThanOrderByCodigoAsc(0);
     }
 
     /** Técnicos que se pueden asignar (RN-06). */
@@ -203,6 +217,48 @@ public class OrdenTrabajoService {
             }
         }
         actualizarEstadoMaquina(orden.getMaquina());
+    }
+
+    /**
+     * CU-15. Registrar un repuesto usado en una orden EN_CURSO del propio técnico (RN-14 y RN-15).
+     * Aquí solo se comprueba que hay stock suficiente; al guardar la fila, el trigger
+     * trg_descontar_stock de MySQL resta la cantidad del stock. Por eso Java no toca repuesto.stock:
+     * si lo restara también, el stock se descontaría dos veces.
+     *
+     * @return el mensaje para el técnico, con el aviso de stock bajo si queda en el mínimo o por debajo
+     */
+    @Transactional
+    public String registrarRepuesto(Long ordenId, Long repuestoId, Integer cantidad, String email) {
+        OrdenTrabajo orden = buscarPorId(ordenId);
+        comprobarQueEsSuya(orden, email);
+        if (orden.getEstado() != EstadoOrden.EN_CURSO) {
+            throw new ReglaNegocioException("Los repuestos se apuntan mientras la orden está EN CURSO");
+        }
+        if (repuestoId == null) {
+            throw new ReglaNegocioException("Elige el repuesto");
+        }
+        if (cantidad == null || cantidad < 1) {
+            throw new ReglaNegocioException("La cantidad debe ser al menos 1");
+        }
+        Repuesto repuesto = repuestoRepository.findById(repuestoId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el repuesto " + repuestoId));
+        if (cantidad > repuesto.getStock()) {                                   // RN-14, flujo 3a
+            throw new ReglaNegocioException("No hay stock suficiente de " + repuesto.getCodigo()
+                    + ": quedan " + repuesto.getStock() + " unidades");
+        }
+
+        RepuestoUsado uso = new RepuestoUsado();
+        uso.setOrden(orden);
+        uso.setRepuesto(repuesto);
+        uso.setCantidad(cantidad);
+        repuestoUsadoRepository.save(uso); // al insertar, el trigger hace: stock = stock - cantidad
+
+        int quedan = repuesto.getStock() - cantidad;
+        String mensaje = "Añadido " + cantidad + " × " + repuesto.getCodigo() + ". Quedan " + quedan + " en el almacén";
+        if (quedan <= repuesto.getStockMinimo()) {                              // RN-14: aviso de stock bajo
+            mensaje += ". ¡Stock bajo! (mínimo " + repuesto.getStockMinimo() + "): avisa para que se pidan más";
+        }
+        return mensaje;
     }
 
     // ================================================================ Cancelar (encargado)

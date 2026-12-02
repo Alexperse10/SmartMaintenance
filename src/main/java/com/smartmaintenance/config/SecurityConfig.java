@@ -28,7 +28,8 @@ public class SecurityConfig {
                 .requestMatchers("/maquinas/nueva", "/maquinas/*/editar", "/maquinas/*/baja").hasRole("ADMINISTRADOR")
                 // Planificación y gestión de órdenes
                 .requestMatchers("/planes/**").hasAnyRole("ADMINISTRADOR", "ENCARGADO")
-                .requestMatchers("/ordenes/mias", "/ordenes/*/empezar", "/ordenes/*/finalizar").hasRole("TECNICO")
+                .requestMatchers("/ordenes/mias", "/ordenes/*/empezar", "/ordenes/*/finalizar",
+                                 "/ordenes/*/repuestos").hasRole("TECNICO")
                 .requestMatchers("/ordenes", "/ordenes/nueva", "/ordenes/*/asignar", "/ordenes/*/cancelar")
                     .hasAnyRole("ADMINISTRADOR", "ENCARGADO")
                 .requestMatchers("/averias/mias").hasRole("OPERARIO")

@@ -9,4 +9,7 @@ import java.util.List;
 public interface RepuestoRepository extends JpaRepository<Repuesto, Long> {
 
     List<Repuesto> findAllByOrderByCodigoAsc();
+
+    /** Repuestos con más stock que el indicado (con 0: los que quedan en el almacén). */
+    List<Repuesto> findByStockGreaterThanOrderByCodigoAsc(int stock);
 }

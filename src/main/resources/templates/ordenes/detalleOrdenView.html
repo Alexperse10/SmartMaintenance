@@ -56,6 +56,23 @@
                     </tbody>
                 </table>
                 <p th:if="${#lists.isEmpty(repuestosUsados)}" class="texto-suave">No se han usado repuestos.</p>
+
+                <!-- CU-15: el técnico apunta lo que gasta mientras trabaja. El stock lo descuenta el trigger (RN-14). -->
+                <form th:if="${rol == 'TECNICO' and estado == 'EN_CURSO'}"
+                      th:action="@{/ordenes/{id}/repuestos(id=${orden.id})}" method="post" class="formulario" novalidate>
+                    <label for="repuestoId">Añadir repuesto *</label>
+                    <select id="repuestoId" name="repuestoId" required data-regex="\S" data-error="Elige el repuesto">
+                        <option value="">— Elige un repuesto —</option>
+                        <option th:each="r : ${repuestos}" th:value="${r.id}"
+                                th:text="${r.codigo + ' · ' + r.descripcion + ' (quedan ' + r.stock + ')'}">REP-0003 · Rodamiento 6204 (quedan 20)</option>
+                    </select>
+                    <small class="error"></small>
+                    <label for="cantidad">Cantidad *</label>
+                    <input type="number" id="cantidad" name="cantidad" value="1" min="1" max="999" inputmode="numeric"
+                           data-regex="^[1-9]\d{0,2}$" data-error="Al menos 1 unidad">
+                    <small class="error"></small>
+                    <button type="submit" class="boton">Añadir</button>
+                </form>
             </section>
         </div>
 
