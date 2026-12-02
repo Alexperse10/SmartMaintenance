@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- P12. Almacén de repuestos. En rojo, los que están en su stock mínimo o por debajo (RN-14).
+     Todos (menos el operario) lo ven; solo el administrador crea, edita y registra entradas. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Repuestos')}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('repuestos')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido" th:with="admin=${rol == 'ADMINISTRADOR'}">
+    <div th:replace="~{fragments :: mensaje}"></div>
+    <div class="cabecera">
+        <h1>Repuestos</h1>
+        <a th:if="${admin}" th:href="@{/repuestos/nuevo}" class="boton">+ Nuevo repuesto</a>
+    </div>
+
+    <!-- El filtro de stock bajo lo aplica el servidor (?bajo=true); el texto, tablas.js en el navegador. -->
+    <div class="filtros">
+        <form th:action="@{/repuestos}" method="get" class="filtro-estado">
+            <label><input type="checkbox" name="bajo" value="true" th:checked="${soloStockBajo}"> Solo stock bajo</label>
+            <button type="submit" class="boton boton--secundario">Filtrar</button>
+        </form>
+        <input type="search" class="buscador" data-tabla="tablaRepuestos" placeholder="Buscar por referencia, descripción o proveedor"
+               aria-label="Buscar repuestos">
+    </div>
+
+    <div class="tabla-scroll">
+        <table class="tabla" id="tablaRepuestos">
+            <thead>
+            <tr><th>Referencia</th><th>Descripción</th><th>Stock</th><th>Mínimo</th><th>Precio</th><th>Proveedor</th>
+                <th th:if="${admin}"></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${repuestos}" th:classappend="${r.stockBajo} ? 'vencida'">
+                <td th:text="${r.codigo}">REP-0001</td>
+                <td th:text="${r.descripcion}">Filtro de aceite</td>
+                <td><strong th:text="${r.stock}">6</strong><span th:if="${r.stockBajo}" title="Stock bajo"> ⚠</span></td>
+                <td th:text="${r.stockMinimo}">2</td>
+                <td th:text="${r.precio != null} ? ${#numbers.formatDecimal(r.precio, 1, 'POINT', 2, 'COMMA') + ' €'} : '—'">24,50 €</td>
+                <td th:text="${r.proveedor != null} ? ${r.proveedor} : '—'">Atlas Copco</td>
+                <td th:if="${admin}" class="celda-acciones">
+                    <!-- Entrada de stock: llega un pedido y se suman las unidades. -->
+                    <form th:action="@{/repuestos/{id}/entrada(id=${r.id})}" method="post" class="entrada-stock">
+                        <input type="number" name="cantidad" min="1" max="10000" required placeholder="Uds."
+                               th:aria-label="'Unidades recibidas de ' + ${r.codigo}">
+                        <button type="submit" class="boton boton--secundario boton--peque">Entrada</button>
+                    </form>
+                    <a th:href="@{/repuestos/{id}/editar(id=${r.id})}" class="boton boton--secundario boton--peque">Editar</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(repuestos)}">
+                <td th:colspan="${admin} ? 7 : 6"
+                    th:text="${soloStockBajo} ? 'Ningún repuesto tiene el stock bajo.' : 'Todavía no hay repuestos.'">Todavía no hay repuestos.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="texto-suave">En rojo, los repuestos en su stock mínimo o por debajo (RN-14). El stock baja solo
+        cuando un técnico apunta un repuesto en una orden y sube con las entradas.</p>
+</main>
+<script th:src="@{/js/tablas.js}"></script>
+</body>
+</html>

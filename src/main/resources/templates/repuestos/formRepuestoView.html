@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- Formulario de alta y edición de repuesto (si llega idRepuesto es una edición).
+     El stock solo se escribe en el alta; al editar se muestra, pero no se puede cambiar. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${idRepuesto} ? 'Editar repuesto' : 'Nuevo repuesto')}"></head>
+<body class="app">
+<aside th:replace="~{fragments :: menu('repuestos')}"></aside>
+<header th:replace="~{fragments :: barra}"></header>
+<main class="contenido">
+    <h1 th:text="${idRepuesto} ? 'Editar repuesto' : 'Nuevo repuesto'">Nuevo repuesto</h1>
+
+    <form th:action="${idRepuesto} ? @{/repuestos/{id}/editar(id=${idRepuesto})} : @{/repuestos/nuevo}"
+          th:object="${repuesto}" method="post" class="tarjeta formulario" novalidate>
+        <div th:if="${#fields.hasGlobalErrors()}" class="aviso aviso--error" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+
+        <label for="codigo">Referencia *</label>
+        <input type="text" th:field="*{codigo}" placeholder="REP-0007" maxlength="20"
+               data-regex="^[A-Z0-9-]{3,20}$" data-error="Mayúsculas, números y guiones (3 a 20)">
+        <small class="error" th:errors="*{codigo}"></small>
+
+        <label for="descripcion">Descripción *</label>
+        <input type="text" th:field="*{descripcion}" maxlength="200" data-regex="\S" data-error="La descripción es obligatoria">
+        <small class="error" th:errors="*{descripcion}"></small>
+
+        <th:block th:if="${idRepuesto == null}">
+            <label for="stock">Stock inicial *</label>
+            <input type="number" th:field="*{stock}" min="0" max="100000" inputmode="numeric"
+                   data-regex="^\d{1,6}$" data-error="Escribe 0 o más unidades">
+            <small class="error" th:errors="*{stock}"></small>
+        </th:block>
+        <th:block th:if="${idRepuesto != null}">
+            <label>Stock actual</label>
+            <p><strong th:text="*{stock}">6</strong>
+                <span class="texto-suave">· se cambia con «Entrada» en el listado y al usarlo en las órdenes</span></p>
+        </th:block>
+
+        <label for="stockMinimo">Stock mínimo *</label>
+        <input type="number" th:field="*{stockMinimo}" min="0" max="100000" inputmode="numeric"
+               data-regex="^\d{1,6}$" data-error="Escribe 0 o más unidades">
+        <small class="error" th:errors="*{stockMinimo}"></small>
+
+        <label for="precio">Precio por unidad (€)</label>
+        <input type="number" th:field="*{precio}" min="0" step="0.01" inputmode="decimal"
+               data-regex="^$|^\d{1,8}([.,]\d{1,2})?$" data-error="Número con 2 decimales como mucho">
+        <small class="error" th:errors="*{precio}"></small>
+
+        <label for="proveedor">Proveedor</label>
+        <input type="text" th:field="*{proveedor}" maxlength="100">
+        <small class="error" th:errors="*{proveedor}"></small>
+
+        <div class="acciones">
+            <button type="submit" class="boton">Guardar</button>
+            <a th:href="@{/repuestos}" class="boton boton--secundario">Cancelar</a>
+        </div>
+    </form>
+</main>
+<script th:src="@{/js/validacion.js}"></script>
+</body>
+</html>

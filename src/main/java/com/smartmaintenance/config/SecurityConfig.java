@@ -26,6 +26,8 @@ public class SecurityConfig {
                 // Datos maestros: solo el administrador
                 .requestMatchers("/usuarios/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/maquinas/nueva", "/maquinas/*/editar", "/maquinas/*/baja").hasRole("ADMINISTRADOR")
+                .requestMatchers("/repuestos/nuevo", "/repuestos/*/editar", "/repuestos/*/entrada").hasRole("ADMINISTRADOR")
+                .requestMatchers("/repuestos").hasAnyRole("ADMINISTRADOR", "ENCARGADO", "TECNICO")
                 // Planificación y gestión de órdenes
                 .requestMatchers("/planes/**").hasAnyRole("ADMINISTRADOR", "ENCARGADO")
                 .requestMatchers("/ordenes/mias", "/ordenes/*/empezar", "/ordenes/*/finalizar",
